@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LAX Landside Schedule</title>
+<title>LAX Landside</title>
 <meta name="theme-color" content="#0E2A47">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" href="icon-v2-192.png">
@@ -230,6 +230,81 @@
   .effnote{font-size:11.5px;margin-top:4px}
   .upc{color:#a15c00;font-weight:600}
   .ownlock{font-size:11.5px;line-height:1.35}
+  .cnotice{background:#FFF7E6;border:1px solid #F3D08A;color:#6B4A00;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.45;margin:2px 0 10px}
+  .cnotice b{color:#5A3D00}
+  .chdr{position:sticky;top:0;z-index:3;background:var(--bg,#F3F5F8);padding:4px 0 10px}
+  .chdr input{width:100%;font-size:15px;padding:11px 14px;border-radius:12px}
+  .corg{margin:14px 0 6px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+  .clist{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .corgcard{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+  .corgh{padding:11px 12px;background:#F7F9FC;border-bottom:1px solid #EEF1F5}
+  .corgn{font-weight:800;color:var(--navy);font-size:15px}
+  .corgi{font-size:12.5px;margin-top:3px}
+  .ctag{display:inline-block;font-size:11px;font-weight:700;background:#E3EEFB;color:#1D4F91;border-radius:4px;padding:0 5px;margin-right:4px}
+  .croutes{margin:2px 0 0;padding-left:18px}
+  .chours{font-size:12px;color:#1D4F91;margin-top:2px}
+  .btn.call small{font-size:10.5px;font-weight:700;opacity:.75;margin-right:2px}
+  .mapbtn{font-size:12.5px}
+  .mapsheet{max-width:900px;width:calc(100vw - 24px)}
+  .mapbox{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#F1F5F9}
+  .mapbox img{display:block;width:100%;cursor:zoom-in}
+  .mapbox.zoom img{width:250%;max-width:none;cursor:zoom-out}
+  .orgmaps{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+  .orgmaps ul{list-style:none;margin:6px 0;padding:0} .orgmaps li{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+  .mapadd{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .mapadd input{flex:1;min-width:200px}
+  .mapadd label.btn{cursor:pointer}
+  .crow{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 12px;border-top:1px solid #EEF1F5;flex-wrap:wrap}
+  .corgcard .crow:first-of-type{border-top:0}
+  .cname{font-weight:700} .cnote{font-size:12px;color:#5b6675;margin-top:2px}
+  .cact{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .btn.call{display:inline-flex;gap:6px;align-items:center;background:#EAF3EE;border-color:#BFE0CC;color:#14532D;font-weight:600;text-decoration:none}
+  .btn.call svg{width:15px;height:15px}
+  .btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+  .cform{max-width:720px}
+  .cseg{display:inline-flex}
+  .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px;margin-top:12px}
+  .cgrid .cwide{grid-column:1/-1}
+  .crm{margin:10px 0;font-size:14px}
+  .cdiff{font-size:13px;margin-top:6px;display:flex;flex-direction:column;gap:2px}
+  .cdiff s{color:#9AA5B1}
+  .vhdr{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:4px 0 14px}
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .vcard{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .vcard.is-oos{border-color:#F3B4B4}
+  .vpic{position:relative;background:#F1F5F9;height:150px;display:flex;align-items:center;justify-content:center}
+  .vpic img{width:100%;height:100%;object-fit:cover}
+  .vm{display:grid;grid-template-columns:140px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .vmpic{height:86px;background:#F1F5F9;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .vmpic img{width:100%;height:100%;object-fit:cover} .vmpic .carart{width:86%}
+  .vmf{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end}
+  .vmchk{display:flex;gap:6px;align-items:center;flex-direction:row} .vmchk input{width:auto;margin:0}
+  .vmb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .vmb label.btn{cursor:pointer}
+  @media (max-width:700px){ .vm{grid-template-columns:1fr} .vmpic{height:120px} .vmb{justify-content:flex-start} }
+  .carart{width:72%;max-height:120px;fill:#9DB0C6}
+  .carart .w{fill:#E7EEF6} .carart circle{fill:#41546B} .carart .hub{fill:#C9D4E0}
+  .is-oos .carart{fill:#D9B8B8}
+  .vphoto{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:600;padding:4px 8px;cursor:pointer;color:var(--navy)}
+  .vbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .vunit{font-size:20px;font-weight:800;color:var(--navy);letter-spacing:.3px}
+  .vst{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .vst.ok{background:#DDF3E6;color:#137a3a} .vst.out{background:#E3EEFB;color:#1D4F91} .vst.oos{background:#FDE2E2;color:#B42318}
+  .vsub{font-size:13.5px}
+  .vnotes{margin:0;padding:0 0 0 16px;font-size:12.5px;display:flex;flex-direction:column;gap:3px}
+  .vnotes .r,.vhist .r{color:#B42318} .vnotes .g,.vhist .g{color:#137a3a}
+  .vbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+  .vchk{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}
+  .vchk input{width:auto;margin:0}
+  .vhist{list-style:none;margin:0 0 8px;padding:0;max-height:55vh;overflow:auto}
+  .vhist li{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #EEF1F5;font-size:13px}
+  nav.tabs i{font-style:normal} nav.tabs .sh{display:none}
+  @media (max-width: 760px){ nav.tabs .lg{display:none} nav.tabs .sh{display:inline} }
+  nav.subtabs{background:#fff;border-bottom:1px solid var(--line)}
+  nav.subtabs .in{display:flex;gap:2px;max-width:1180px;margin:0 auto;padding:0 10px;overflow-x:auto;scrollbar-width:none}
+  nav.subtabs button{background:none;border:0;color:var(--muted);font:600 13.5px Inter,system-ui;padding:10px 12px 8px;border-bottom:2.5px solid transparent;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px}
+  nav.subtabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
+  nav.subtabs .badge{position:static;margin-left:2px}
   .selfot{display:inline-block;font-size:10.5px;font-weight:700;color:#8A5A00;background:#FFF4DC;border:1px solid #F0C36B;border-radius:4px;padding:0 4px;margin-left:2px}
   .pat select.D{background:var(--D)} .pat select.S{background:var(--S)} .pat select.N{background:var(--N)}
   .sch td.pend{background-image:repeating-linear-gradient(135deg,rgba(232,150,0,.38) 0 4px,rgba(255,255,255,.0) 4px 8px)!important;outline:2px dashed #D08A00;outline-offset:-3px;color:#7A4D00;font-style:italic}
@@ -266,10 +341,11 @@
 <div id="shell" hidden>
   <header class="top"><div class="hrow">
     <div class="brand"><img class="logo" src="lawa-logo.png" alt="LAWA | LAX" onerror="this.nextElementSibling.remove();this.remove()"><span class="div"></span>
-      <div class="t">LAX Landside Schedule<small>Landside Operations</small></div></div>
+      <div class="t">LAX Landside<small>Landside Operations</small></div></div>
     <div class="userbox" id="who"></div>
   </div></header>
   <nav class="tabs"><div class="in" id="tabs"></div></nav>
+  <nav class="subtabs" id="subtabs" hidden></nav>
   <main id="app"></main>
   <footer class="appfoot" id="appfoot"></footer>
 </div>
@@ -509,6 +585,36 @@ const DEMO_ADMINS = {
   'bchai.admin@landside.ops':  { owner: 'bchai@lawa.org',  ot: false },
   'jfewel.admin@landside.ops': { owner: 'jfewel@lawa.org', ot: false },
 };
+// Demo data: the Parking Services contracts sheet, plus one made-up 555 entry
+const DEMO_ORGS = [
+  { id: 'o1', name: 'ABM – CTA & VNY Parking Management', category: 'Parking Services', contract_no: 'DA-5466', services: 'Parking management, Smart Parking, cleaning', lawa_contacts: 'Al Tan, Elena Cortinas', sort_order: 1, active: true },
+  { id: 'o2', name: 'ABM – Employee Lots, Shuttle Service & Maintenance', category: 'Parking Services', contract_no: 'DA-5522', services: 'Shuttle service (labor): employee shuttles', lawa_contacts: 'Asgedom Asmelash, Elena Cortinas', routes: 'Lot East – Terminals 1 to TBIT\nLot West – Terminals 4 to 7\nLot South – all terminals', sort_order: 2, active: true },
+  { id: 'o3', name: 'LAZ – LAX Transportation Shuttles', category: 'Parking Services', contract_no: 'DA-5504', services: 'Economy shuttle service, Airport Connector (CTA), Metro Connector, ADA (CTA)', lawa_contacts: 'Jason Harris', sort_order: 3, active: true },
+];
+const DEMO_MAPS = [
+  { id: 'm1', org_id: 'o2', title: 'Lot West Route (Sep 2022)', image: 'maps/lot-west.jpg', sort_order: 1 },
+  { id: 'm2', org_id: 'o2', title: 'Lot East Route (Sep 2022)', image: 'maps/lot-east.jpg', sort_order: 2 },
+  { id: 'm3', org_id: 'o2', title: 'Lot South Route (Sep 2022)', image: 'maps/lot-south.jpg', sort_order: 3 },
+];
+const DEMO_CONTACTS = [
+  { id: 'c1', category: 'Parking Services', org: 'ABM – CTA & VNY Parking Management', name: 'Freddy Orozco', role: 'General Manager', phone: '310-466-2411', active: true },
+  { id: 'c2', category: 'Parking Services', org: 'ABM – Employee Lots, Shuttle Service & Maintenance', name: 'John LeFlore', role: 'General Manager', phone: '424-273-7266', active: true },
+  { id: 'c3', category: 'Parking Services', org: 'LAZ – LAX Transportation Shuttles', name: 'Sam Bakr', role: 'General Manager', phone: '310-486-8334', active: true },
+  { id: 'c4', category: 'Towing', org: 'Sample Towing Co. (demo)', name: 'Dispatch', role: '24/7', phone: '310-555-0142', address: '123 Sample St, Los Angeles', active: true },
+];
+const PARKING = ['TBIT Curbside', 'T5 Trailer', 'Airside', 'OTS – Maintenance Yard'];
+const DEMO_VEHICLES = [
+  { id: 'v1', unit: 'C-2500', name: 'Chevrolet Blazer', body: 'suv', in_service: true, location: 'TBIT Curbside', photo: null, sort_order: 1 },
+  { id: 'v2', unit: 'C-7007', name: 'Ford F-250', body: 'truck', in_service: true, location: 'OTS – Maintenance Yard', photo: null, sort_order: 2 },
+  { id: 'v3', unit: 'C-2478', name: 'Ford Escape', body: 'compact', in_service: true, location: 'T5 Trailer', photo: null, sort_order: 3 },
+];
+// Simple generic drawings (no brands) until a real photo is uploaded
+const CAR_SVG = {
+  suv: '<path d="M12 70V52q2-7 11-8l26-2 17-16q4-4 10-4h76q8 0 12 7l11 15q15 2 17 10v16z"/><path class="w" d="M56 44l15-14h35v14zM112 30h30q5 0 8 5l7 9h-45z"/>',
+  truck: '<path d="M8 70V50q2-6 10-7l30-2 16-17q4-3 9-3h33q5 0 5 5v19h81v25z"/><path class="w" d="M54 42l14-15h30v15z"/>',
+  compact: '<path d="M18 70V55q2-6 10-7l26-3 18-15q4-3 10-3h56q9 0 13 7l12 14q14 2 16 10v12z"/><path class="w" d="M60 46l15-12h28v12zM109 34h24q6 0 9 5l6 7h-39z"/>',
+};
+const carArt = b => `<svg viewBox="0 0 200 96" class="carart">${CAR_SVG[b] || CAR_SVG.suv}<circle cx="52" cy="72" r="13"/><circle cx="152" cy="72" r="13"/><circle class="hub" cx="52" cy="72" r="5"/><circle class="hub" cx="152" cy="72" r="5"/></svg>`;
 const myName = () => state.me?.short_name || state.adminLabel || 'Admin';
 function rotationPlan(rotations, staffId, from) {
   const mine = rotations.filter(r => r.staff_id === staffId);
@@ -528,12 +634,16 @@ const demoApi = {
     try { this.db = JSON.parse(localStorage.getItem('landside-demo-v11') || 'null'); } catch { this.db = null; }
     if (!this.db) this.db = (await import('./demo-data.js')).demoSeed();
     this.db.requests ||= []; this.db.otSignups ||= []; this.db.otPosts ||= []; this.db.messages ||= [];
+    this.db.vehicles ||= DEMO_VEHICLES.map(v => ({ ...v })); this.db.vtrips ||= []; this.db.vnotes ||= [];
+    if (!this.db.contactOrgs) { this.db.contacts = DEMO_CONTACTS.map(c => ({ ...c })); this.db.contactOrgs = DEMO_ORGS.map(o => ({ ...o })); this.db.contactMaps = DEMO_MAPS.map(m => ({ ...m })); }
+    this.db.contactReqs ||= [];
     try { this.who = localStorage.getItem('landside-demo-user-v11'); } catch {}
     state.loggedIn = true;
   },
   save() { try { localStorage.setItem('landside-demo-v11', JSON.stringify(this.db)); } catch {} },
   async load() {
     for (const k of KEYS) state[k] = structuredClone(this.db[k]);
+    state.vehicles = structuredClone(this.db.vehicles); state.vtrips = structuredClone(this.db.vtrips); state.vnotes = structuredClone(this.db.vnotes);
     state.me = state.staff.find(p => p.id === this.who) || null;
     const da = DEMO_ADMINS[this.who];
     state.admin = this.who === 'admin' || !!da || state.me?.role === 'admin';
@@ -541,6 +651,10 @@ const demoApi = {
     state.adminOwner = da ? state.staff.find(p => p.email === da.owner)?.id || null : null;
     state.adminLabel = da ? this.who.split('@')[0] : this.who === 'admin' ? 'Admin' : null;
     state.signedIn = !!this.who;
+    state.contacts = structuredClone(this.db.contacts.filter(c => c.active !== false));
+    state.contactOrgs = structuredClone(this.db.contactOrgs.filter(o => o.active !== false));
+    state.contactMaps = this.db.contactMaps.map(({ image, ...m }) => m);
+    state.contactReqs = structuredClone(this.db.contactReqs.filter(r => isAdmin() || r.staff_id === state.me?.id));
   },
   async signIn(email) {
     const id = email === 'admin@lawa.org' ? 'admin' : DEMO_ADMINS[email] ? email : this.db.staff.find(p => p.active && p.email === email)?.id;
@@ -623,6 +737,77 @@ const demoApi = {
   async loadMessages() { state.messages = structuredClone(this.db.messages); },
   async getPrefs() { return (this.db.notifyPrefs ||= {})[state.me?.id] || null; },
   async markChatSeen() {},
+  async loadContacts() {},
+  async contactSubmit(kind, id, data, reason) {
+    if (!state.me && !isAdmin()) throw new Error('Your login is not linked to anyone on the roster');
+    const d = cleanContact(data), c = id ? this.db.contacts.find(x => x.id === id && x.active !== false) : null;
+    if (kind !== 'add' && !c) throw new Error('That contact no longer exists');
+    if (kind !== 'remove' && !d.name) throw new Error('Enter a name');
+    if (kind !== 'remove' && !d.phone && !d.phone2 && !d.email) throw new Error('Enter at least a phone number or an email');
+    if (kind === 'remove' && !reason && !isAdmin()) throw new Error('Say why it should be removed');
+    if (kind === 'change' && JSON.stringify(d) === JSON.stringify(cleanContact(c))) throw new Error('Nothing was changed');
+    const r = { id: crypto.randomUUID(), kind, contact_id: id, data: kind === 'remove' ? {} : d, before: c ? cleanContact(c) : null, reason: reason || null,
+      status: 'pending', staff_id: state.me?.id || null, requested_by_name: myName(), created_at: new Date().toISOString() };
+    this.db.contactReqs.push(r);
+    if (isAdmin()) this.contactApply(r);
+    this.save();
+  },
+  contactApply(r) {
+    Object.assign(r, { status: 'approved', decided_by_name: myName(), decided_at: new Date().toISOString() });
+    if (r.kind === 'add') { const c = { id: crypto.randomUUID(), active: true, ...r.data }; this.db.contacts.push(c); r.contact_id = c.id; }
+    else { const c = this.db.contacts.find(x => x.id === r.contact_id);
+      if (r.kind === 'change') { for (const k of CFIELDS) c[k] = r.data[k] || null; } else c.active = false; }
+  },
+  async contactDecide(id, ok) {
+    if (!isAdmin()) throw new Error('Only an admin login can approve phone number changes');
+    const r = this.db.contactReqs.find(x => x.id === id); if (r.status !== 'pending') throw new Error('This request was already ' + r.status);
+    if (ok) this.contactApply(r); else Object.assign(r, { status: 'rejected', decided_by_name: myName(), decided_at: new Date().toISOString() });
+    this.save();
+  },
+  async setMyPhones(desk, cell) { if (!state.me) throw new Error('Your login is not linked to anyone on the roster');
+    Object.assign(this.db.staff.find(x => x.id === state.me.id), { desk_phone: desk.trim() || null, cell_phone: cell.trim() || null }); this.save(); },
+  async orgSave(o) { if (!o.name) throw new Error('Enter the organization name');
+    if (this.db.contactOrgs.some(x => x.name === o.name && x.id !== o.id)) throw new Error('That organization already exists');
+    if (o.id) Object.assign(this.db.contactOrgs.find(x => x.id === o.id), o); else this.db.contactOrgs.push({ id: crypto.randomUUID(), active: true, sort_order: this.db.contactOrgs.length + 1, ...o });
+    this.save(); },
+  async mapAdd(orgId, title, image) { this.db.contactMaps.push({ id: crypto.randomUUID(), org_id: orgId, title, image, sort_order: this.db.contactMaps.length + 1 }); this.save(); },
+  async mapDelete(id) { this.db.contactMaps = this.db.contactMaps.filter(m => m.id !== id); this.save(); },
+  async mapImage(id) { return this.db.contactMaps.find(m => m.id === id)?.image; },
+  async contactCancel(id) { const r = this.db.contactReqs.find(x => x.id === id && x.status === 'pending' && x.staff_id === state.me?.id);
+    if (!r) throw new Error('Only your own pending requests can be cancelled'); Object.assign(r, { status: 'cancelled', decided_at: new Date().toISOString() }); this.save(); },
+  // vehicles (demo)
+  vNote(id, kind, body) { this.db.vnotes.push({ id: crypto.randomUUID(), vehicle_id: id, author_name: myName(), kind, body, created_at: new Date().toISOString() }); },
+  async vehicleCheckout(id) {
+    if (!state.me) throw new Error('Sign in with your personal login to check out a vehicle');
+    const v = this.db.vehicles.find(x => x.id === id); if (!v.in_service) throw new Error(`${v.unit} is out of service`);
+    const open = this.db.vtrips.find(t => t.vehicle_id === id && !t.in_at); if (open) throw new Error(`${v.unit} is already checked out to ${open.driver_name}`);
+    this.db.vtrips.push({ id: crypto.randomUUID(), vehicle_id: id, staff_id: state.me.id, driver_name: myName(), out_at: new Date().toISOString(), in_at: null });
+    this.save();
+  },
+  async vehicleReturn(id, loc, note) {
+    const t = this.db.vtrips.find(x => x.vehicle_id === id && !x.in_at); if (!t) throw new Error('That vehicle is not checked out');
+    if (!canReturn(t)) throw new Error(`Only ${t.driver_name} (or an ASO III, the Chief or an admin) can return this vehicle`);
+    if (!PARKING.includes(loc)) throw new Error('Choose where the vehicle is parked');
+    Object.assign(t, { in_at: new Date().toISOString(), in_by_name: myName(), in_location: loc, in_note: note || null });
+    this.db.vehicles.find(x => x.id === id).location = loc;
+    if (note) this.vNote(id, 'note', note);
+    this.save();
+  },
+  async vehicleNote(id, body, service, loc) {
+    const v = this.db.vehicles.find(x => x.id === id);
+    if (service === false && !body) throw new Error('Say why it is out of service');
+    if (service == null && !loc && !body) throw new Error('Write a note first');
+    if (service != null) v.in_service = service;
+    if (loc && loc !== v.location) { v.location = loc; this.vNote(id, 'moved', loc); }
+    if (service != null || body) this.vNote(id, service === false ? 'out' : service === true ? 'back' : 'note', body);
+    this.save();
+  },
+  async vehiclePhoto(id, photo) { this.db.vehicles.find(x => x.id === id).photo = photo; this.save(); },
+  async vehicleSave(v) { if (!v.unit || !v.name) throw new Error('Enter a unit number and a name');
+    if (this.db.vehicles.some(x => x.unit === v.unit && x.id !== v.id)) throw new Error(`${v.unit} already exists`);
+    if (v.id) Object.assign(this.db.vehicles.find(x => x.id === v.id), v);
+    else this.db.vehicles.push({ id: crypto.randomUUID(), in_service: true, location: null, photo: null, active: true, sort_order: this.db.vehicles.length + 1, ...v });
+    this.save(); },
   async pushKey() { throw new Error('Notifications work in the live app, not the demo'); },
   async setPrefs(p) { if (!state.me) throw new Error('Your login is not linked to anyone on the roster'); (this.db.notifyPrefs ||= {})[state.me.id] = p; this.save(); },
   async otPost(d, code, slots) {
@@ -697,6 +882,8 @@ const supaApi = {
     ]);
     [state.shiftTypes, state.staff, state.rotations, state.exceptions, state.holidays, state.requests, state.otSignups, state.otPosts] = r.map(x => this.ok(x));
     await this.loadMessages().catch(() => { state.messages = []; });
+    await this.loadVehicles().catch(() => { state.vehicles = []; state.vtrips = []; state.vnotes = []; });
+    await this.loadContacts().catch(() => { state.contacts = []; state.contactReqs = []; });
     state.me = state.staff.find(p => p.email === this.email) || null;
     const ma = await this.sb.rpc('my_admin');
     if (ma.error) { state.admin = !!this.ok(await this.sb.rpc('is_admin')); state.canOT = state.admin; state.adminOwner = null; state.adminLabel = state.admin ? 'Admin' : null; }
@@ -745,6 +932,35 @@ const supaApi = {
   async getPrefs() { return this.ok(await this.sb.from('notify_prefs').select('decision,ot,approvals,chat').maybeSingle()); },
   async setPrefs(p) { this.ok(await this.sb.rpc('set_notify_prefs', { p_decision: p.decision, p_ot: p.ot, p_approvals: p.approvals, p_chat: !!p.chat })); },
   async markChatSeen(id) { if (state.me) await this.sb.rpc('mark_chat_seen', { p_id: id }); },
+  async loadVehicles() {
+    const since = new Date(Date.now() - 90 * 864e5).toISOString();
+    const [v, t, n] = await Promise.all([
+      this.sb.from('vehicles').select('*').order('sort_order'),
+      this.sb.from('vehicle_trips').select('*').or(`in_at.is.null,out_at.gte.${since}`).order('out_at', { ascending: false }).limit(300),
+      this.sb.from('vehicle_notes').select('*').gte('created_at', since).order('created_at', { ascending: false }).limit(300)]);
+    state.vehicles = this.ok(v); state.vtrips = this.ok(t); state.vnotes = this.ok(n);
+  },
+  async loadContacts() {
+    const [c, r, o, m] = await Promise.all([this.sb.from('contacts').select('*').eq('active', true).order('org').order('name'),
+      this.sb.from('contact_requests').select('*').order('created_at', { ascending: false }).limit(200),
+      this.sb.from('contact_orgs').select('*').eq('active', true).order('sort_order'),
+      this.sb.from('contact_maps').select('id,org_id,title,sort_order').order('sort_order')]);
+    state.contacts = this.ok(c); state.contactReqs = this.ok(r);
+    state.contactOrgs = o.error ? [] : o.data; state.contactMaps = m.error ? [] : m.data;
+  },
+  async contactSubmit(kind, id, data, reason) { this.ok(await this.sb.rpc('contact_submit', { p_kind: kind, p_contact: id || null, p_data: data || {}, p_reason: reason || null })); },
+  async contactDecide(id, ok) { this.ok(await this.sb.rpc('contact_decide', { p_id: id, p_approve: ok })); },
+  async contactCancel(id) { this.ok(await this.sb.rpc('contact_cancel', { p_id: id })); },
+  async setMyPhones(desk, cell) { this.ok(await this.sb.rpc('set_my_phones', { p_desk: desk, p_cell: cell })); },
+  async orgSave(o) { const { id, ...rest } = o; this.ok(await (id ? this.sb.from('contact_orgs').update(rest).eq('id', id) : this.sb.from('contact_orgs').insert({ ...rest, sort_order: (state.contactOrgs?.length || 0) + 1 }))); },
+  async mapAdd(orgId, title, image) { this.ok(await this.sb.from('contact_maps').insert({ org_id: orgId, title, image, sort_order: (state.contactMaps?.length || 0) + 1 })); },
+  async mapDelete(id) { this.ok(await this.sb.from('contact_maps').delete().eq('id', id)); },
+  async mapImage(id) { const { data, error } = await this.sb.from('contact_maps').select('image').eq('id', id).single(); if (error) throw new Error(error.message); return data.image; },
+  async vehicleCheckout(id) { this.ok(await this.sb.rpc('vehicle_checkout', { p_vehicle: id })); },
+  async vehicleReturn(id, loc, note) { this.ok(await this.sb.rpc('vehicle_return', { p_vehicle: id, p_location: loc, p_note: note || null })); },
+  async vehicleNote(id, body, service, loc) { this.ok(await this.sb.rpc('vehicle_note', { p_vehicle: id, p_body: body || '', p_service: service ?? null, p_location: loc || null })); },
+  async vehiclePhoto(id, photo) { this.ok(await this.sb.from('vehicles').update({ photo }).eq('id', id)); },
+  async vehicleSave(v) { const { id, ...rest } = v; this.ok(await (id ? this.sb.from('vehicles').update(rest).eq('id', id) : this.sb.from('vehicles').insert({ ...rest, sort_order: (state.vehicles?.length || 0) + 1 }))); },
   async pushKey() { return this.ok(await this.sb.rpc('push_public_key')); },
   async savePushSub(j, device) { this.ok(await this.sb.rpc('save_push_sub', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_device: device })); },
   async deletePushSub(endpoint) { this.ok(await this.sb.rpc('delete_push_sub', { p_endpoint: endpoint })); },
@@ -790,6 +1006,8 @@ const shiftLine = (s, st) => { const std = shiftTime(s, st), mixed = crew(s, st.
   <div style="flex:1">${chipsFor(s, st)}${std ? `<div class="time">${mixed ? 'Standard ' : ''}${std}</div>` : ''}</div></div>`; };
 
 const ICON = {
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  vehicles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2.2-5h11.3l3.5 5h1v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M3 12h17"/></svg>',
   schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>',
   requests: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
   approvals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>',
@@ -801,16 +1019,38 @@ const ICON = {
 };
 const initials = n => n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 const roleText = () => isAdmin() && !state.me ? `Administrator${state.canOT ? ' · OT access' : ''}` : state.me ? `${state.me.title || ''}${isAdmin() ? ' · admin' : ''}` : '';
+// Bottom bar: 5 sections. Each section can have sub-tabs (shown under the header).
+function navGroups() {
+  const nAppr = isApprover() ? state.requests.filter(r => r.status === 'pending' && canApprove(r)).length
+    + openOTList().filter(x => x.canAssignNow && signupsFor(x.date, x.code).some(g => g.status === 'interested')).length : 0;
+  const nRev = isAdmin() ? (state.contactReqs || []).filter(r => r.status === 'pending').length : 0;
+  const nChat = unreadCount(), badge = n => n ? `<span class="badge">${n}</span>` : '';
+  const g = [
+    { key: 'sched', label: 'Schedule', icon: 'schedule', n: nAppr, subs: [['schedule', 'Schedule'],
+        ...(state.me ? [['requests', 'My requests']] : []),
+        ...(isApprover() ? [['approvals', `Time approval${badge(nAppr)}`]] : []),
+        ['log', 'Log'], ...(isAdmin() ? [['admin', 'Admin']] : [])] },
+    { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
+    { key: 'phone', label: 'Phone numbers', short: 'Phone', icon: 'phone', n: nRev, subs: [['contacts', 'Phone numbers'], ['cedit', 'Edit'],
+        ...(isAdmin() ? [['creview', `Review${badge(nRev)}`]] : [])] },
+    { key: 'chat', label: 'Chat', icon: 'chat', n: nChat, subs: [['chat', 'Chat']] },
+    { key: 'acct', label: 'Account', icon: 'account', subs: [['account', 'Account']] },
+  ];
+  return g;
+}
 function renderTabs() {
-  const tabs = [['schedule', 'Schedule']];
-  if (state.me) tabs.push(['requests', 'My requests']);
-  if (isApprover()) { const n = state.requests.filter(r => r.status === 'pending' && canApprove(r)).length + openOTList().filter(x => x.canAssignNow && signupsFor(x.date, x.code).some(g => g.status === 'interested')).length; tabs.push(['approvals', `Time approval${n ? `<span class="badge">${n}</span>` : ''}`]); }
-  if (isAdmin()) tabs.push(['admin', 'Admin']);
-  tabs.push(['chat', `Chat${unreadCount() ? `<span class="badge">${unreadCount()}</span>` : ''}`]);
-  tabs.push(['log', 'Log']);
-  tabs.push(['account', 'Account']);
-  if (!tabs.some(t => t[0] === state.tab)) state.tab = 'schedule';
-  document.getElementById('tabs').innerHTML = tabs.map(([k, l]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${ICON[k]}<span>${l}</span></button>`).join('');
+  const groups = navGroups(), all = groups.flatMap(x => x.subs.map(sb => sb[0]));
+  if (!all.includes(state.tab)) state.tab = 'schedule';
+  const cur = groups.find(x => x.subs.some(sb => sb[0] === state.tab));
+  (state.lastSub ||= {})[cur.key] = state.tab;
+  document.getElementById('tabs').innerHTML = groups.map(x => {
+    const go = x.subs.some(sb => sb[0] === state.lastSub[x.key]) ? state.lastSub[x.key] : x.subs[0][0];
+    const l = x.short ? `<i class="lg">${x.label}</i><i class="sh">${x.short}</i>` : x.label;
+    return `<button data-tab="${x === cur ? x.subs[0][0] : go}" class="${x === cur ? 'on' : ''}">${ICON[x.icon]}<span>${l}${x.n ? `<span class="badge">${x.n}</span>` : ''}</span></button>`;
+  }).join('');
+  const st = document.getElementById('subtabs');
+  st.hidden = cur.subs.length < 2;
+  st.innerHTML = cur.subs.length < 2 ? '' : `<div class="in">${cur.subs.map(([k, l]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const name = state.me?.full_name || (isAdmin() ? state.adminLabel || 'Landside Admin' : '');
   document.getElementById('who').innerHTML = `<div class="uname">${esc(name)}<small>${esc(roleText())}</small></div>
     <div class="avatar" title="${esc(name)}">${esc(initials(name || '?'))}</div>
@@ -1142,6 +1382,272 @@ function chatPolling(on) {
   }, 8000);
 }
 
+// ---------- vehicles -------------------------------------------------
+const openTrip = id => (state.vtrips || []).find(t => t.vehicle_id === id && !t.in_at);
+const canReturn = t => !!t && ((state.me && t.staff_id === state.me.id) || isAdmin() || levelOf(state.me) >= 2);
+const vWhen = iso => { const d = new Date(iso), t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? `today ${t}` : `${DOW[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()} ${t}`; };
+function renderVehicles() {
+  const list = (state.vehicles || []).filter(v => v.active !== false);
+  if (!list.length) { $app.innerHTML = `<p class="muted">No vehicles yet. ${isAdmin() ? 'Run add-vehicles.sql in Supabase.' : 'Ask the admin to set them up.'}</p>`; return; }
+  const card = v => {
+    const t = openTrip(v.id), notes = (state.vnotes || []).filter(n => n.vehicle_id === v.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const why = !v.in_service ? notes.find(n => n.kind === 'out') : null;
+    const status = !v.in_service ? `<span class="vst oos">Out of service</span>`
+      : t ? `<span class="vst out">Out · ${esc(t.driver_name)}</span>` : `<span class="vst ok">Available</span>`;
+    const sub = !v.in_service ? `${why ? esc(why.body) + ` <span class="muted">— ${esc(why.author_name)}, ${vWhen(why.created_at)}</span>` : ''}`
+      : t ? `Since ${vWhen(t.out_at)}` : v.location ? `Parked at <b>${esc(v.location)}</b>` : '<span class="muted">Location not recorded</span>';
+    const btns = [
+      v.in_service && !t && state.me ? `<button class="btn primary" data-vout="${v.id}">Check out</button>` : '',
+      t && canReturn(t) ? `<button class="btn primary" data-vret="${v.id}">Return</button>` : '',
+      `<button class="btn" data-vnote="${v.id}">Add note</button>`,
+      `<button class="btn" data-vhist="${v.id}">History</button>`,
+    ].join('');
+    const recent = notes.filter(n => n.kind !== 'moved').slice(0, 2);
+    return `<div class="vcard ${!v.in_service ? 'is-oos' : t ? 'is-out' : ''}">
+      <div class="vpic">${v.photo ? `<img src="${esc(v.photo)}" alt="${esc(v.unit)}">` : carArt(v.body)}
+</div>
+      <div class="vbody">
+        <div class="vhead"><div><div class="vunit">${esc(v.unit)}</div><div class="muted">${esc(v.name)}</div></div>${status}</div>
+        <div class="vsub">${sub}</div>
+        ${t && v.in_service ? '' : ''}
+        ${recent.length ? `<ul class="vnotes">${recent.map(n => `<li>${n.kind === 'out' ? '<b class="r">Out of service:</b> ' : n.kind === 'back' ? '<b class="g">Back in service.</b> ' : ''}${esc(n.body)} <span class="muted">— ${esc(n.author_name)}, ${vWhen(n.created_at)}</span></li>`).join('')}</ul>` : ''}
+        <div class="vbtns">${btns}</div>
+      </div></div>`;
+  };
+  $app.innerHTML = `<div class="vhdr"><h3 class="sect" style="margin:0">Vehicles</h3>
+      <span class="muted">Group sign-out board. Not the City's official fleet record.</span></div>
+    <div class="vgrid">${list.map(card).join('')}</div>`;
+}
+const spotSelect = (cur, req) => `<select id="vLoc">${req ? '<option value="">Choose…</option>' : '<option value="">No change</option>'}${PARKING.map(x => `<option>${esc(x)}</option>`).join('')}</select>${cur ? `<div class="muted" style="font-size:12px;margin-top:4px">Last recorded: ${esc(cur)}</div>` : ''}`;
+function openReturn(id) {
+  const v = state.vehicles.find(x => x.id === id), t = openTrip(id);
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet"><h3>Return ${esc(v.unit)}</h3>
+    <p class="muted" style="margin:0 0 12px">Checked out by ${esc(t.driver_name)}, ${vWhen(t.out_at)}</p>
+    <div class="f"><label>Where is it parked?</label>${spotSelect(v.location, true)}</div>
+    <div class="f"><label>Note for the group <span class="muted">(optional)</span></label><textarea id="vMsg" rows="2" maxlength="500" placeholder="e.g. Low fuel, tire light on"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" data-close="1">Cancel</button><button class="btn primary" data-vretgo="${id}">Return</button></div>
+  </div></div>`;
+}
+function openVNote(id) {
+  const v = state.vehicles.find(x => x.id === id);
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet"><h3>${esc(v.unit)} · ${esc(v.name)}</h3>
+    <div class="f"><label>Note for the group</label><textarea id="vMsg" rows="3" maxlength="500" placeholder="${v.in_service ? 'e.g. Check engine light came on' : 'e.g. Back from Fleet, all fixed'}"></textarea></div>
+    ${openTrip(id) ? '' : `<div class="f"><label>Moved it? Where is it parked now?</label>${spotSelect(v.location, false)}</div>`}
+    <label class="vchk"><input type="checkbox" id="vSvc"> ${v.in_service ? 'Mark <b>out of service</b> (nobody can check it out)' : 'Mark <b>back in service</b>'}</label>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-close="1">Cancel</button><button class="btn primary" data-vnotego="${id}" data-svc="${v.in_service ? 'out' : 'back'}">Save</button></div>
+  </div></div>`;
+}
+function openVHist(id) {
+  const v = state.vehicles.find(x => x.id === id), ev = [];
+  for (const t of (state.vtrips || []).filter(t => t.vehicle_id === id)) {
+    ev.push({ at: t.out_at, txt: `<b>${esc(t.driver_name)}</b> checked out` });
+    if (t.in_at) ev.push({ at: t.in_at, txt: `Returned${t.in_by_name && t.in_by_name !== t.driver_name ? ` by <b>${esc(t.in_by_name)}</b> for ${esc(t.driver_name)}` : ` by <b>${esc(t.driver_name)}</b>`}${t.in_location ? ` · parked at ${esc(t.in_location)}` : ''}` });
+  }
+  for (const n of (state.vnotes || []).filter(n => n.vehicle_id === id)) ev.push({ at: n.created_at,
+    txt: `<b>${esc(n.author_name)}</b>: ${n.kind === 'out' ? '<b class="r">out of service</b> — ' : n.kind === 'back' ? '<b class="g">back in service</b> ' : n.kind === 'moved' ? 'moved it to ' : ''}${esc(n.body)}` });
+  ev.sort((a, b) => b.at.localeCompare(a.at));
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet"><h3>${esc(v.unit)} history</h3>
+    ${ev.length ? `<ul class="vhist">${ev.slice(0, 40).map(e => `<li><span class="muted">${vWhen(e.at)}</span><span>${e.txt}</span></li>`).join('')}</ul>` : '<p class="muted">Nothing yet.</p>'}
+    <p class="muted" style="font-size:12px">Last 90 days.</p>
+    <div style="display:flex;justify-content:flex-end"><button class="btn" data-close="1">Close</button></div></div></div>`;
+}
+// Admin: manage the vehicle list and photos
+function renderVManage() {
+  if (!isAdmin()) { state.tab = 'vehicles'; return render(); }
+  const bodySel = (b, k) => `<select data-k="${k}">${[['suv', 'SUV'], ['truck', 'Pickup'], ['compact', 'Compact SUV']].map(([v, l]) => `<option value="${v}" ${b === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const rows = (state.vehicles || []).map(v => `<div class="vm" data-vm="${v.id}">
+      <div class="vmpic">${v.photo ? `<img src="${esc(v.photo)}" alt="">` : carArt(v.body)}</div>
+      <div class="vmf"><label class="mini">Unit<input data-k="unit" value="${esc(v.unit)}"></label>
+        <label class="mini">Make / model<input data-k="name" value="${esc(v.name)}"></label>
+        <label class="mini">Drawing${bodySel(v.body, 'body')}</label>
+        <label class="mini vmchk"><input type="checkbox" data-k="active" ${v.active !== false ? 'checked' : ''}> In the group's fleet</label></div>
+      <div class="vmb"><label class="btn">${v.photo ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" data-vphoto="${v.id}" hidden></label>
+        ${v.photo ? `<button class="btn" data-vphotodel="${v.id}">Remove photo</button>` : ''}
+        <button class="btn primary" data-vsave="${v.id}">Save</button></div></div>`).join('');
+  $app.innerHTML = `<h3 class="sect" style="margin:4px 0 4px">Manage vehicles</h3>
+    <p class="muted" style="margin:0 0 12px">Take the photo with your phone; it is shrunk automatically. Untick "In the group's fleet" to hide a vehicle without losing its history.</p>
+    ${rows}
+    <div class="vm" data-vm="">
+      <div class="vmpic">${carArt('suv')}</div>
+      <div class="vmf"><label class="mini">Unit<input data-k="unit" placeholder="C-1234"></label>
+        <label class="mini">Make / model<input data-k="name" placeholder="Ford Explorer"></label>
+        <label class="mini">Drawing${bodySel('suv', 'body')}</label></div>
+      <div class="vmb"><button class="btn primary" data-vsave="">Add vehicle</button></div></div>`;
+}
+// Shrink a phone photo to a small JPEG before saving
+function shrinkPhoto(file) {
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const w = Math.min(640, img.width), h = Math.round(img.height * w / img.width), c = document.createElement('canvas');
+      c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.75)); };
+    img.onerror = () => bad(new Error('That file is not a picture')); img.src = url;
+  });
+}
+document.addEventListener('change', e => {
+  if (e.target.id !== 'cPick') return;
+  readCForm(); state.cform = { kind: state.cform.kind, id: e.target.value, why: state.cform.why }; renderCEdit();
+});
+document.addEventListener('change', async e => {
+  const id = e.target.dataset?.vphoto; if (!id || !e.target.files?.[0]) return;
+  try { const ph = await shrinkPhoto(e.target.files[0]); await run(() => api.vehiclePhoto(id, ph), 'Photo saved'); }
+  catch (err) { toast(err.message, true); }
+});
+
+// ---------- phone numbers --------------------------------------------
+const CFIELDS = ['category', 'org', 'name', 'role', 'phone', 'phone2', 'email', 'hours', 'address', 'notes'];
+const CLABEL = { category: 'Section', org: 'Organization', name: 'Name', role: 'Title / role', phone: 'Office phone', phone2: 'Cell', email: 'Email', hours: 'Days / hours', address: 'Address', notes: 'Notes' };
+const CPH = { category: 'e.g. Parking Services', org: 'e.g. ABM – Employee Lots', name: 'Person or desk, e.g. Dispatch', role: 'e.g. General Manager', phone: '310-555-0100', phone2: '310-555-0101', hours: 'e.g. Mon–Thu 05:00–14:00', address: 'Street, city' };
+// Sections from the old Landside phone list
+const CSECTIONS = ['Airport Operations', 'City Departments & Agencies', 'FlyAway Bus', 'Hotel Shuttles', 'Parking Services', 'Rental Cars', 'Taxi', 'Towing', 'Transportation Network (Uber/Lyft)'];
+const cleanContact = d => { const o = {}; for (const k of CFIELDS) { let v = String(d?.[k] ?? '').trim(); if (k === 'email') v = v.toLowerCase(); if (v) o[k] = v; } return o; };
+const telHref = n => 'tel:' + String(n).replace(/[^0-9+]/g, '');
+const CNOTICE = `<div class="cnotice"><b>Internal use only.</b> These names, numbers and maps are for LAX Landside Operations staff.
+  Do not share them with the public or anyone outside the group.</div>`;
+function renderContacts() {
+  const q = (state.cq || '').toLowerCase().trim(), orgs = state.contactOrgs || [], maps = state.contactMaps || [];
+  const hit = c => !q || CFIELDS.some(k => String(c[k] || '').toLowerCase().includes(q));
+  const orgHit = o => !q || ['name', 'category', 'contract_no', 'services', 'lawa_contacts', 'routes', 'main_phone', 'address', 'notes'].some(k => String(o[k] || '').toLowerCase().includes(q));
+  // section → organization → people (same layout as the old phone list)
+  const tree = {};
+  const node = (cat, org) => ((tree[cat || 'Other'] ||= {})[org || '—'] ||= { org: orgs.find(o => o.name === org), people: [] });
+  for (const o of orgs) if (orgHit(o) || (state.contacts || []).some(c => c.org === o.name && hit(c))) node(o.category, o.name);
+  for (const c of state.contacts || []) if (hit(c) || orgs.some(o => o.name === c.org && orgHit(o))) node(c.category || orgs.find(o => o.name === c.org)?.category, c.org).people.push(c);
+  const cats = Object.keys(tree).sort((a, b) => a === 'Other' ? 1 : b === 'Other' ? -1 : a.localeCompare(b));
+  const call = (n, label) => `<a class="btn call" href="${telHref(n)}">${ICON.phone}${label ? `<small>${label}</small>` : ''}${esc(n)}</a>`;
+  const person = c => `<div class="crow">
+      <div class="cmain"><div class="cname">${esc(c.name)}</div>${c.role ? `<div class="muted">${esc(c.role)}</div>` : ''}
+        ${c.hours ? `<div class="chours">${esc(c.hours)}</div>` : ''}${c.address ? `<div class="cnote">${esc(c.address)}</div>` : ''}
+        ${c.notes ? `<div class="cnote">${esc(c.notes)}</div>` : ''}</div>
+      <div class="cact">${c.phone ? call(c.phone, c.phone2 ? 'Office' : '') : ''}${c.phone2 ? call(c.phone2, 'Cell') : ''}
+        ${c.email ? `<a class="btn" href="mailto:${esc(c.email)}">Email</a>` : ''}
+        <button class="btn ghost sm" data-csuggest="${c.id}" title="Suggest a change">Edit</button></div></div>`;
+  const orgCard = (name, n) => {
+    const o = n.org, om = o ? maps.filter(m => m.org_id === o.id) : [];
+    const info = o ? [o.contract_no && `<span class="ctag">${esc(o.contract_no)}</span>`, o.services && esc(o.services)].filter(Boolean).join(' ') : '';
+    return `<div class="corgcard"><div class="corgh"><div class="corgn">${esc(name)}</div>${info ? `<div class="corgi">${info}</div>` : ''}
+        ${o?.lawa_contacts ? `<div class="corgi"><span class="muted">LAWA contact:</span> ${esc(o.lawa_contacts)}</div>` : ''}
+        ${o?.routes ? `<div class="corgi"><span class="muted">Routes:</span><ul class="croutes">${o.routes.split('\n').filter(Boolean).map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
+        ${o?.address ? `<div class="corgi">${esc(o.address)}</div>` : ''}${o?.notes ? `<div class="corgi cnote">${esc(o.notes)}</div>` : ''}
+        ${o?.main_phone || om.length ? `<div class="cact" style="margin-top:6px">${o?.main_phone ? call(o.main_phone, 'Main') : ''}${om.map(m => `<button class="btn mapbtn" data-map="${m.id}">🗺 ${esc(m.title)}</button>`).join('')}</div>` : ''}</div>
+      ${n.people.length ? n.people.sort((a, b) => a.name.localeCompare(b.name)).map(person).join('') : ''}</div>`;
+  };
+  // The group itself: Chief, then ASO III A–Z, then ASO II A–Z
+  const rank = x => -levelOf(x);
+  const team = activeStaff().filter(x => !q || [x.full_name, x.short_name, x.desk_phone, x.cell_phone].some(v => String(v || '').toLowerCase().includes(q)))
+    .sort((a, b) => rank(a) - rank(b) || a.short_name.localeCompare(b.short_name));
+  const lvl = x => ({ 3: 'Chief', 2: 'ASO III', 1: 'ASO II' })[levelOf(x)] || '';
+  const teamCard = team.length ? `<h4 class="corg">Landside Operations</h4><div class="corgcard">${team.map(x => `<div class="crow">
+      <div class="cmain"><div class="cname">${esc(x.full_name)}</div><div class="muted">${lvl(x)}</div></div>
+      <div class="cact">${x.desk_phone ? call(x.desk_phone, 'Desk') : ''}${x.cell_phone ? call(x.cell_phone, 'Cell') : ''}
+        ${!x.desk_phone && !x.cell_phone ? `<span class="muted" style="font-size:12px">${state.me?.id === x.id ? 'Add yours in Account' : 'No numbers yet'}</span>` : ''}</div></div>`).join('')}</div>` : '';
+  $app.innerHTML = `${CNOTICE}<div class="chdr"><input type="search" id="cq" placeholder="Search name, company, number, route…" value="${esc(state.cq || '')}" autocomplete="off"></div>
+    ${teamCard}${cats.length ? cats.map(cat => `<h4 class="corg">${esc(cat)}</h4>${Object.keys(tree[cat]).sort((a, b) => (tree[cat][a].org?.sort_order ?? 999) - (tree[cat][b].org?.sort_order ?? 999) || a.localeCompare(b)).map(o => orgCard(o, tree[cat][o])).join('')}`).join('')
+      : teamCard ? '' : `<p class="muted">${q ? 'No match.' : 'No phone numbers yet. Use the Edit tab to add one.'}</p>`}`;
+  const box = document.getElementById('cq');
+  box.oninput = () => { state.cq = box.value; const pos = box.selectionStart; renderContacts(); const b = document.getElementById('cq'); b.focus(); b.setSelectionRange(pos, pos); };
+}
+async function openMap(id) {
+  const m = (state.contactMaps || []).find(x => x.id === id);
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet mapsheet"><h3>${esc(m?.title || 'Map')}</h3><div class="mapbox"><p class="muted">Loading…</p></div>
+    <p class="muted" style="font-size:12px;margin:6px 0">Tap the map to zoom in or out. Internal use only — do not share outside the group.</p>
+    <div style="display:flex;justify-content:flex-end"><button class="btn" data-close="1">Close</button></div></div></div>`;
+  try { const src = await api.mapImage(id); const box = $modal.querySelector('.mapbox'); if (!box) return;
+    box.innerHTML = `<img src="${esc(src)}" alt="${esc(m?.title || '')}">`;
+    box.querySelector('img').onclick = ev => { const on = box.classList.toggle('zoom');
+      if (on) { const r = ev.target.getBoundingClientRect(); requestAnimationFrame(() => { box.scrollLeft = (ev.clientX - r.left) * 2.5 - box.clientWidth / 2; box.scrollTop = (ev.clientY - r.top) * 2.5 - box.clientHeight / 2; }); } };
+  } catch (e) { toast(e.message, true); }
+}
+function renderCEdit() {
+  const f = state.cform ||= { kind: 'add', id: '' }, adm = isAdmin();
+  const c = f.id ? (state.contacts || []).find(x => x.id === f.id) : null;
+  const val = k => esc(f.data?.[k] ?? c?.[k] ?? '');
+  const pick = `<select id="cPick"><option value="">Choose a contact…</option>${[...(state.contacts || [])].sort((a, b) => (a.org || '').localeCompare(b.org || '') || a.name.localeCompare(b.name))
+    .map(x => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${esc(x.org ? x.org + ' – ' : '')}${esc(x.name)}</option>`).join('')}</select>`;
+  const fields = CFIELDS.map(k => k === 'notes'
+    ? `<div class="f cwide"><label>${CLABEL[k]}</label><textarea data-cf="${k}" rows="2" maxlength="500">${val(k)}</textarea></div>`
+    : `<div class="f ${k === 'address' ? 'cwide' : ''}"><label>${CLABEL[k]}${k === 'name' ? ' *' : ''}</label><input data-cf="${k}" value="${val(k)}" placeholder="${esc(CPH[k] || '')}" ${k.startsWith('phone') ? 'type="tel"' : k === 'email' ? 'type="email"' : ''} ${k === 'category' ? 'list="dlCat"' : k === 'org' ? 'list="dlOrg"' : ''} maxlength="200"></div>`).join('')
+    + `<datalist id="dlCat">${[...new Set([...CSECTIONS, ...(state.contactOrgs || []).map(o => o.category), ...(state.contacts || []).map(c => c.category)].filter(Boolean))].sort().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+       <datalist id="dlOrg">${[...new Set([...(state.contactOrgs || []).map(o => o.name), ...(state.contacts || []).map(c => c.org)].filter(Boolean))].sort().map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+  const mine = (state.contactReqs || []).filter(r => adm || r.staff_id === state.me?.id).slice(0, 15);
+  $app.innerHTML = `${CNOTICE}<div class="card cform">
+      <h3 style="margin:0 0 4px">${adm ? 'Add or change a phone number' : 'Request a change'}</h3>
+      <p class="muted" style="margin:0 0 12px">${adm ? 'Changes made with an admin login are saved right away.' : 'Your request goes to the admin for approval. Work numbers only, please.'}</p>
+      <div class="seg cseg">${[['add', 'Add new'], ['change', 'Change'], ['remove', 'Remove']].map(([k, l]) => `<button data-ckind="${k}" class="${f.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${f.kind !== 'add' ? `<div class="f" style="margin-top:12px"><label>Which contact?</label>${pick}</div>` : ''}
+      ${f.kind === 'remove' ? (c ? `<p class="crm">Remove <b>${esc(c.name)}</b>${c.org ? ` (${esc(c.org)})` : ''}${c.phone ? ` · ${esc(c.phone)}` : ''}</p>` : '')
+        : f.kind === 'add' || c ? `<div class="cgrid">${fields}</div>` : ''}
+      ${f.kind === 'add' || c ? `<div class="f"><label>${f.kind === 'remove' ? 'Why remove it?' + (adm ? '' : ' *') : 'Source / reason <span class="muted">(optional)</span>'}</label>
+        <input id="cWhy" maxlength="300" placeholder="${f.kind === 'remove' ? 'e.g. Retired, number disconnected' : 'e.g. From their business card'}" value="${esc(f.why || '')}"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" data-creset="1">Clear</button>
+          <button class="btn primary" data-csend="1">${adm ? 'Save' : 'Send request'}</button></div>` : ''}
+    </div>
+    ${adm ? orgAdminCard() : ''}
+    <h3 class="sect">${adm ? 'Recent changes' : 'My requests'}</h3>
+    ${mine.length ? mine.map(cReqCard).join('') : '<p class="muted">None yet.</p>'}`;
+}
+const CKIND = { add: 'Add', change: 'Change', remove: 'Remove' };
+function cReqDiff(r) {
+  if (r.kind === 'remove') return `<div class="cdiff">${esc(r.before?.name || '')}${r.before?.org ? ` · ${esc(r.before.org)}` : ''}${r.before?.phone ? ` · ${esc(r.before.phone)}` : ''}</div>`;
+  return `<div class="cdiff">${CFIELDS.filter(k => r.data?.[k] || r.before?.[k]).map(k => {
+    const a = r.before?.[k] || '', b = r.data?.[k] || '';
+    return `<div><span class="muted">${CLABEL[k]}:</span> ${r.kind === 'change' && a !== b ? `<s>${esc(a) || '—'}</s> → <b>${esc(b) || '—'}</b>` : esc(b || a)}</div>`; }).join('')}</div>`;
+}
+function cReqCard(r) {
+  const title = r.kind === 'add' ? r.data?.name : r.before?.name || r.data?.name;
+  return `<div class="req"><div class="top"><div><div class="what">${CKIND[r.kind]}: ${esc(title || '')}</div>
+      <div class="days">Requested by ${esc(r.requested_by_name)}, ${vWhen(r.created_at)}${r.decided_by_name && r.status !== 'pending' ? ` · ${r.status} by ${esc(r.decided_by_name)}` : ''}</div></div>
+      <span class="st ${r.status === 'rejected' ? 'denied' : r.status}">${r.status}</span></div>
+    ${cReqDiff(r)}${r.reason ? `<div class="days">Reason: ${esc(r.reason)}</div>` : ''}
+    ${r.status === 'pending' && isAdmin() && state.tab === 'creview' ? `<div class="vbtns" style="margin-top:8px"><button class="btn primary" data-cdecide="${r.id}|1">Approve</button><button class="btn danger" data-cdecide="${r.id}|0">Reject</button></div>` : ''}
+    ${r.status === 'pending' && r.staff_id && r.staff_id === state.me?.id ? `<div class="vbtns" style="margin-top:8px"><button class="btn" data-ccancel="${r.id}">Cancel request</button></div>` : ''}</div>`;
+}
+function renderCReview() {
+  if (!isAdmin()) { state.tab = 'contacts'; return render(); }
+  const reqs = state.contactReqs || [], pend = reqs.filter(r => r.status === 'pending'), done = reqs.filter(r => r.status !== 'pending' && r.staff_id).slice(0, 15);
+  $app.innerHTML = `<h3 class="sect" style="margin-top:4px">Waiting for approval${pend.length ? ` (${pend.length})` : ''}</h3>
+    ${pend.length ? pend.map(cReqCard).join('') : '<p class="muted">Nothing waiting.</p>'}
+    <h3 class="sect">Recently decided</h3>${done.length ? done.map(cReqCard).join('') : '<p class="muted">None yet.</p>'}`;
+}
+// Admin: organization cards (contract, services, LAWA contact, routes) and their maps
+function orgAdminCard() {
+  const orgs = state.contactOrgs || [], id = state.orgSel ?? (orgs[0]?.id || ''), o = orgs.find(x => x.id === id) || {};
+  const F = [['name', 'Organization *'], ['category', 'Section'], ['contract_no', 'Contract no.'], ['main_phone', 'Main phone'], ['services', 'Services'],
+    ['lawa_contacts', 'LAWA contact(s)'], ['address', 'Address'], ['routes', 'Routes (one per line)'], ['notes', 'Notes']];
+  const om = (state.contactMaps || []).filter(m => m.org_id === o.id);
+  return `<div class="card cform" style="margin-top:14px"><h3 style="margin:0 0 4px">Organizations & maps</h3>
+    <p class="muted" style="margin:0 0 12px">The heading card for each company or agency. Only admin logins can change these.</p>
+    <div class="f"><label>Organization</label><select id="orgPick"><option value="">+ New organization</option>${orgs.map(x => `<option value="${x.id}" ${x.id === id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+    <div class="cgrid">${F.map(([k, l]) => k === 'routes' || k === 'notes' || k === 'services'
+      ? `<div class="f cwide"><label>${l}</label><textarea data-of="${k}" rows="${k === 'routes' ? 3 : 2}">${esc(o[k] || '')}</textarea></div>`
+      : `<div class="f"><label>${l}</label><input data-of="${k}" value="${esc(o[k] || '')}" ${k === 'category' ? 'list="dlCat"' : ''}></div>`).join('')}</div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn primary" data-orgsave="${o.id || ''}">${o.id ? 'Save organization' : 'Add organization'}</button></div>
+    ${o.id ? `<div class="orgmaps"><b>Maps</b>${om.length ? `<ul>${om.map(m => `<li><button class="btn ghost sm" data-map="${m.id}">🗺 ${esc(m.title)}</button><button class="btn sm danger" data-mapdel="${m.id}">Remove</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:4px 0">No maps yet.</p>'}
+      <div class="mapadd"><input id="mapTitle" placeholder="Map title, e.g. Lot South Route (Sep 2022)"><label class="btn">Upload map<input type="file" accept="image/*" id="mapFile" hidden></label></div></div>` : ''}
+  </div>`;
+}
+function shrinkMap(file) {         // maps keep more detail than vehicle photos
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const w = Math.min(1600, img.width), h = Math.round(img.height * w / img.width), c = document.createElement('canvas');
+      c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.82)); };
+    img.onerror = () => bad(new Error('That file is not a picture')); img.src = url;
+  });
+}
+document.addEventListener('change', async e => {
+  if (e.target.id === 'orgPick') { state.orgSel = e.target.value; return renderCEdit(); }
+  if (e.target.id === 'mapFile' && e.target.files?.[0]) {
+    const title = document.getElementById('mapTitle').value.trim(); if (!title) { e.target.value = ''; return toast('Give the map a title first.', true); }
+    try { const img = await shrinkMap(e.target.files[0]); await run(() => api.mapAdd(state.orgSel ?? state.contactOrgs[0]?.id, title, img), 'Map added'); await api.loadContacts(); renderCEdit(); }
+    catch (err) { toast(err.message, true); }
+  }
+});
+function readCForm() {
+  const d = {}; document.querySelectorAll('[data-cf]').forEach(el => { d[el.dataset.cf] = el.value; });
+  state.cform.data = d; state.cform.why = document.getElementById('cWhy')?.value || '';
+  return d;
+}
+
 // ---------- activity log ---------------------------------------------
 // Built from requests and OT records. Admin, Chief and ASO III see everyone;
 // ASO II see only their own entries.
@@ -1164,6 +1670,13 @@ function logEvents() {
   }
   for (const x of state.otPosts) ev.push({ at: x.created_at, who: null, action: 'Opened OT', type: 'ot',
     what: `${shiftByCode(x.shift_code)?.name} × ${x.slots} · ${DOW[dow(x.work_date)]} ${md(x.work_date)}`, by: x.created_by_name || '—' });
+  const vu = id => state.vehicles?.find(v => v.id === id)?.unit || 'Vehicle';
+  for (const t of state.vtrips || []) {
+    ev.push({ at: t.out_at, who: t.staff_id, action: 'Vehicle out', type: 'vehicle', what: vu(t.vehicle_id), by: t.driver_name });
+    if (t.in_at) ev.push({ at: t.in_at, who: t.staff_id, action: 'Vehicle returned', type: 'vehicle', what: `${vu(t.vehicle_id)}${t.in_location ? ' · ' + t.in_location : ''}`, by: t.in_by_name || t.driver_name });
+  }
+  for (const n of state.vnotes || []) if (n.kind !== 'note') ev.push({ at: n.created_at, who: null, type: 'vehicle',
+    action: { out: 'Out of service', back: 'Back in service', moved: 'Vehicle moved' }[n.kind], what: `${vu(n.vehicle_id)} · ${n.body}`, by: n.author_name });
   return ev.filter(e => e.at).sort((a, b) => b.at.localeCompare(a.at));
 }
 function renderLog() {
@@ -1179,7 +1692,7 @@ function renderLog() {
       <h3 class="sect" style="margin:0">${all ? 'Activity log' : 'My activity'}</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         ${all ? `<select data-logf="who" style="width:auto"><option value="all">All users</option>${activeStaff().map(p => `<option value="${p.id}" ${f.who === p.id ? 'selected' : ''}>${esc(p.short_name)}</option>`).join('')}</select>` : ''}
-        <select data-logf="type" style="width:auto"><option value="all">All activity</option><option value="request" ${f.type === 'request' ? 'selected' : ''}>Time off & changes</option><option value="ot" ${f.type === 'ot' ? 'selected' : ''}>OT</option></select>
+        <select data-logf="type" style="width:auto"><option value="all">All activity</option><option value="request" ${f.type === 'request' ? 'selected' : ''}>Time off & changes</option><option value="ot" ${f.type === 'ot' ? 'selected' : ''}>OT</option><option value="vehicle" ${f.type === 'vehicle' ? 'selected' : ''}>Vehicles</option></select>
       </div></div>
     ${ev.length ? `<div class="scroll"><table class="t log"><thead><tr><th>Date / time</th>${all ? '<th>Employee</th>' : ''}<th>Action</th><th>Details</th><th>By</th></tr></thead><tbody>
       ${ev.map(e => `<tr><td class="nowrap">${fmt(e.at)}</td>${all ? `<td><b>${esc(e.who ? staffById(e.who)?.short_name : '—')}</b></td>` : ''}
@@ -1238,6 +1751,7 @@ function renderAdmin() {
           ${levelOf(p) >= 3 ? '' : `<div class="trainrow"><label class="mini">Training<select data-k="training"><option value="no" ${p.trainee_until ? '' : 'selected'}>No</option><option value="yes" ${p.trainee_until ? 'selected' : ''}>Yes</option></select></label>
             <label class="mini" data-trainwrap ${p.trainee_until ? '' : 'hidden'}>Training through<input type="date" data-k="trainee_until" value="${esc(p.trainee_until || '')}" min="${todayStr()}"></label></div>`}</td>
       <td><input data-k="email" value="${esc(p.email)}" style="min-width:190px">
+          <div style="display:flex;gap:6px;margin-top:4px"><input data-k="desk_phone" type="tel" placeholder="Desk" value="${esc(p.desk_phone || '')}" style="width:50%"><input data-k="cell_phone" type="tel" placeholder="Cell" value="${esc(p.cell_phone || '')}" style="width:50%"></div>
           <div style="display:flex;gap:8px;margin-top:4px;align-items:center"><select data-k="role" style="width:auto"><option ${p.role === 'user' ? 'selected' : ''}>user</option><option ${p.role === 'admin' ? 'selected' : ''}>admin</option></select>
           <label style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" data-k="active" ${p.active ? 'checked' : ''}>active</label></div></td>
       <td>${ownedByMyAdmin(p.id) ? '<span class="muted ownlock">Your own record.<br>Another admin must change it.</span>' : `<button class="btn sm" data-savestaff="${p.id}">Save</button>`}</td></tr>
@@ -1285,14 +1799,14 @@ function describeLog(l) {
 
 // ---------- sign-in screen (nothing else is shown until you sign in) ----
 const $auth = document.getElementById('auth'), $shell = document.getElementById('shell');
-const DISCLAIMER = `<p><b>Internal scheduling tool for LAX Landside Operations.</b></p>
+const DISCLAIMER = `<p><b>Internal tool for LAX Landside Operations.</b></p>
   <p>This app does not replace Workday. Each employee is responsible for entering and approving their time in Workday.</p>
   <p class="support"><span>App support: John Chang</span> <a href="mailto:jchang@lawa.org">jchang@lawa.org</a></p>`;
 const LOGO = `<img class="logo" src="lawa-logo.png" alt="LAWA | LAX" onerror="this.remove()">`;
 function renderLogin() {
   $auth.innerHTML = `<form class="card" id="loginForm" autocomplete="on">
       ${LOGO}
-      <h1>LAX Landside Schedule</h1>
+      <h1>LAX Landside</h1>
       <p class="sub"><span>Los Angeles International Airport</span><span>Landside Operations</span></p>
       <div class="f"><label for="lEmail">LAWA email or ID</label><input type="text" id="lEmail" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="jchang" required></div>
       <div class="f"><label for="lPw">Password</label><input type="password" id="lPw" autocomplete="current-password" required></div>
@@ -1320,6 +1834,11 @@ function renderAccount() {
     <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px"><div class="avatar" style="width:44px;height:44px;font-size:15px">${esc(initials(name))}</div>
       <div><div style="font-weight:700;font-size:16px">${esc(name)}</div><div class="muted">${state.me ? esc(state.me.email) + ' · ' : ''}${esc(roleText())}</div></div></div>
     ${state.me || isAdmin() ? '' : `<p class="gap">This account is not linked to a staff record. Please contact the administrator.</p>`}
+    ${state.me ? `<section class="acct-sec"><h3>My phone numbers</h3>
+      <p class="muted acct-lead">Shown to the group on the Phone numbers page. Leave cell blank if you'd rather not share it.</p>
+      <div class="cgrid" style="margin-top:0"><div class="f"><label>Desk</label><input id="myDesk" type="tel" value="${esc(state.me.desk_phone || '')}" placeholder="424-646-0000"></div>
+        <div class="f"><label>Cell</label><input id="myCell" type="tel" value="${esc(state.me.cell_phone || '')}" placeholder="310-555-0000"></div></div>
+      <button class="btn primary" id="savePhones">Save numbers</button></section>` : ''}
     ${state.me ? alertsBox() : ''}
     <section class="acct-sec"><h3>Change password</h3>
     ${DEMO ? `<p class="muted">Password changes are not available in the demo.</p>` : `
@@ -1418,7 +1937,7 @@ function render() {
   $auth.hidden = true; $auth.innerHTML = ''; $shell.hidden = false;
   document.getElementById('appfoot').innerHTML = DISCLAIMER;
   renderTabs();
-  ({ schedule: renderSchedule, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
+  ({ schedule: renderSchedule, vehicles: renderVehicles, vmanage: renderVManage, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
 }
 async function refresh() {
   try { await api.load(); if (state.tab === 'admin') await api.loadLog(); } catch (e) { toast(e.message, true); }
@@ -1429,6 +1948,44 @@ async function refresh() {
 document.addEventListener('click', async e => {
   if (e.target.id === 'signOutLink') { e.preventDefault(); return run(() => api.signOut(), 'Signed out'); }
   if (e.target.dataset?.close && e.target === e.target.closest('[data-close]')) { $modal.innerHTML = ''; return; }
+  { const b = e.target.closest('[data-map],[data-mapdel],[data-orgsave]');
+    if (b) { const d = b.dataset;
+      if (d.map) return openMap(d.map);
+      if (d.mapdel) { if (!confirm('Remove this map?')) return; return run(async () => { await api.mapDelete(d.mapdel); await api.loadContacts(); }, 'Map removed'); }
+      if (d.orgsave !== undefined) { const o = {}; document.querySelectorAll('[data-of]').forEach(el => { o[el.dataset.of] = el.value.trim() || null; });
+        if (!o.name) return toast('Enter the organization name.', true); if (d.orgsave) o.id = d.orgsave;
+        return run(async () => { await api.orgSave(o); await api.loadContacts(); if (!o.id) state.orgSel = state.contactOrgs.find(x => x.name === o.name)?.id; }, 'Saved'); }
+    } }
+  { const b = e.target.closest('[data-ckind],[data-csend],[data-creset],[data-cdecide],[data-ccancel],[data-csuggest],[data-vsave],[data-vphotodel]');
+    if (b) { const d = b.dataset;
+      if (d.ckind) { if (document.querySelector('[data-cf]')) readCForm(); state.cform = { kind: d.ckind, id: d.ckind === 'add' ? '' : state.cform?.id || '' }; return renderCEdit(); }
+      if (d.creset) { state.cform = { kind: state.cform.kind, id: '' }; return renderCEdit(); }
+      if (d.csuggest) { state.cform = { kind: 'change', id: d.csuggest }; state.tab = 'cedit'; window.scrollTo(0, 0); return render(); }
+      if (d.csend) { const f = state.cform, data = f.kind === 'remove' ? {} : readCForm(), why = document.getElementById('cWhy')?.value.trim() || '';
+        if (f.kind !== 'add' && !f.id) return toast('Choose a contact first.', true);
+        return run(() => api.contactSubmit(f.kind, f.id || null, data, why), isAdmin() ? 'Saved' : 'Request sent to the admin').then(ok => { if (ok) { state.cform = { kind: 'add', id: '' }; render(); } }); }
+      if (d.cdecide) { const [id, ok] = d.cdecide.split('|'); return run(() => api.contactDecide(id, ok === '1'), ok === '1' ? 'Approved' : 'Rejected'); }
+      if (d.ccancel) return run(() => api.contactCancel(d.ccancel), 'Request cancelled');
+      if (d.vsave !== undefined) { const box = document.querySelector(`[data-vm="${d.vsave}"]`), g = k => box.querySelector(`[data-k=${k}]`);
+        const v = { unit: g('unit').value.trim().toUpperCase(), name: g('name').value.trim(), body: g('body').value };
+        if (!v.unit || !v.name) return toast('Enter a unit number and a make/model.', true);
+        if (d.vsave) { v.id = d.vsave; v.active = g('active').checked; }
+        return run(() => api.vehicleSave(v), d.vsave ? 'Saved' : `${v.unit} added`); }
+      if (d.vphotodel) return run(() => api.vehiclePhoto(d.vphotodel, null), 'Photo removed');
+    } }
+  { const b = e.target.closest('[data-vout],[data-vret],[data-vnote],[data-vhist],[data-vretgo],[data-vnotego]');
+    if (b) { const d = b.dataset;
+      if (d.vout) { const v = state.vehicles.find(x => x.id === d.vout); return run(() => api.vehicleCheckout(d.vout), `${v.unit} checked out to you`); }
+      if (d.vret) return openReturn(d.vret);
+      if (d.vnote) return openVNote(d.vnote);
+      if (d.vhist) return openVHist(d.vhist);
+      if (d.vretgo) { const loc = document.getElementById('vLoc').value; if (!loc) return toast('Choose where it is parked.', true);
+        const note = document.getElementById('vMsg').value.trim();
+        return run(() => api.vehicleReturn(d.vretgo, loc, note), `Returned · parked at ${loc}`).then(ok => { if (ok) $modal.innerHTML = ''; }); }
+      if (d.vnotego) { const body = document.getElementById('vMsg').value.trim(), svc = document.getElementById('vSvc').checked;
+        const loc = document.getElementById('vLoc')?.value || null, service = svc ? d.svc === 'back' : null;
+        return run(() => api.vehicleNote(d.vnotego, body, service, loc), service === false ? 'Marked out of service' : service === true ? 'Back in service' : 'Saved').then(ok => { if (ok) $modal.innerHTML = ''; }); }
+    } }
   const otc = e.target.closest('td[data-ot]');
   if (otc) return openOT(otc.dataset.ot);
   const cell = e.target.closest('td[data-cell]');
@@ -1442,7 +1999,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.set) return applyEdit(t.dataset.set);
   if (t.dataset.custom) { document.getElementById('customRow').style.display = 'flex'; document.getElementById('customCode').focus(); return; }
   if (t.dataset.setcustom) { const c = document.getElementById('customCode').value.trim().toUpperCase(); if (c) applyEdit('L:' + c); return; }
-  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
+  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
   if (t.dataset.kind) { state.draft.kind = t.dataset.kind; return render(); }
   if (t.id === 'resetReq') { state.draft = newDraft(); return render(); }
   if (t.id === 'sendReq') {
@@ -1478,6 +2035,7 @@ document.addEventListener('click', async e => {
     catch (err) { toast(err.message, true); }
     state.push = await pushStatus(); return render();
   }
+  if (t.id === 'savePhones') return run(() => api.setMyPhones(document.getElementById('myDesk').value, document.getElementById('myCell').value), 'Numbers saved');
   if (t.id === 'pushTest') { try { await pushTest(); } catch (err) { toast(err.message, true); } return; }
   if (t.id === 'signOut' || t.id === 'signOut2') return run(() => api.signOut(), 'Signed out');
   if (t.id === 'setPw') {
@@ -1498,7 +2056,7 @@ document.addEventListener('click', async e => {
     if (a && a === b) return toast('Start and end time can’t be the same', true);
     const row = document.querySelector(`tr[data-staff="${t.dataset.savestaff}"]`), v = k => row.querySelector(`[data-k=${k}]`);
     return run(() => api.saveStaff({ id: t.dataset.savestaff, short_name: v('short_name').value.trim(), grp: v('grp').value, level: +v('level').value, hours: readHours(row), trainee_until: v('training')?.value === 'yes' ? v('trainee_until').value : null,
-      email: v('email').value.trim().toLowerCase() || null, role: v('role').value, active: v('active').checked }), 'Saved');
+      email: v('email').value.trim().toLowerCase() || null, desk_phone: v('desk_phone').value.trim() || null, cell_phone: v('cell_phone').value.trim() || null, role: v('role').value, active: v('active').checked }), 'Saved');
   }
   if (t.dataset.saverot) {
     const row = document.querySelector(`tr[data-rot="${t.dataset.saverot}"]`);
