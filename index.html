@@ -225,6 +225,12 @@
   .scroll{overflow-x:auto}
   .pat{display:grid;justify-content:start;grid-template-columns:44px repeat(7,50px);gap:3px;align-items:center;font-size:11px;color:var(--muted)}
   .pat select{padding:4px 2px;font-size:13px;text-align:center}
+  .effrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0;font-size:13px}
+  .effrow select{width:auto;padding:4px 6px;font-size:13px}
+  .effnote{font-size:11.5px;margin-top:4px}
+  .upc{color:#a15c00;font-weight:600}
+  .ownlock{font-size:11.5px;line-height:1.35}
+  .selfot{display:inline-block;font-size:10.5px;font-weight:700;color:#8A5A00;background:#FFF4DC;border:1px solid #F0C36B;border-radius:4px;padding:0 4px;margin-left:2px}
   .pat select.D{background:var(--D)} .pat select.S{background:var(--S)} .pat select.N{background:var(--N)}
   .sch td.pend{background-image:repeating-linear-gradient(135deg,rgba(232,150,0,.38) 0 4px,rgba(255,255,255,.0) 4px 8px)!important;outline:2px dashed #D08A00;outline-offset:-3px;color:#7A4D00;font-style:italic}
   .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:#E5484D;color:#fff;font-size:11px;line-height:18px;text-align:center}
@@ -369,11 +375,10 @@ const affectedDays = r => { const p = staffById(r.staff_id); return datesIn(r.st
 const pendingFor = (p, s) => state.requests.find(r => r.status === 'pending' && r.staff_id === p.id && r.start_date <= s && s <= r.end_date && (r.kind === 'change' || workingOn(p, s)));
 // ASO II → any ASO III or Chief; ASO III → Chief; Chief → admin ID. Admin ID approves anything.
 function canApprove(r) {
-  if (isAdmin()) return true;
   const me = state.me, req = staffById(r.staff_id);
   return !!me && !!req && me.id !== req.id && levelOf(me) >= 2 && levelOf(me) > levelOf(req);
 }
-const isApprover = () => isAdmin() || levelOf(state.me) >= 2;
+const isApprover = () => levelOf(state.me) >= 2;        // admin logins never approve time off
 const approverText = p => levelOf(p) === 2 ? 'the Chief' : 'any ASO III or the Chief';
 const reqWhat = r => r.kind === 'leave' ? `${r.leave_code} — time off`
   : `Work ${shiftByCode(r.shift_code)?.name || r.shift_code}${r.start_time ? ` ${t5(r.start_time)}–${t5(r.end_time)}` : ''}`;
@@ -419,7 +424,7 @@ function otTriggers(r) {
   }
   return out;
 }
-const canAssignOT = () => isAdmin() || levelOf(state.me) >= 2;
+const canAssignOT = () => !!state.canOT || levelOf(state.me) >= 2;
 // Shifts in time order: Grave(d) [starts the evening before] → Day(d) → Swing(d) → Grave(d+1) …
 // A double (2 back-to-back) is OK; 3 in a row is not (18-hour limit).
 const SLOT = { N: 0, D: 1, S: 2 };
@@ -498,6 +503,13 @@ const dutyLine = (st, list) => `<div class="sl"><span class="tag ${st.code}">${e
 
 // When a new pattern starts on `from`: patterns starting on/after it are
 // replaced; the one running through it ends the day before.
+// Demo only: named admin logins (live ones live in the admins table)
+const DEMO_ADMINS = {
+  'jchang.admin@landside.ops': { owner: 'jchang@lawa.org', ot: true },
+  'bchai.admin@landside.ops':  { owner: 'bchai@lawa.org',  ot: false },
+  'jfewel.admin@landside.ops': { owner: 'jfewel@lawa.org', ot: false },
+};
+const myName = () => state.me?.short_name || state.adminLabel || 'Admin';
 function rotationPlan(rotations, staffId, from) {
   const mine = rotations.filter(r => r.staff_id === staffId);
   return {
@@ -523,11 +535,15 @@ const demoApi = {
   async load() {
     for (const k of KEYS) state[k] = structuredClone(this.db[k]);
     state.me = state.staff.find(p => p.id === this.who) || null;
-    state.admin = this.who === 'admin' || state.me?.role === 'admin';
+    const da = DEMO_ADMINS[this.who];
+    state.admin = this.who === 'admin' || !!da || state.me?.role === 'admin';
+    state.canOT = !!da?.ot;
+    state.adminOwner = da ? state.staff.find(p => p.email === da.owner)?.id || null : null;
+    state.adminLabel = da ? this.who.split('@')[0] : this.who === 'admin' ? 'Admin' : null;
     state.signedIn = !!this.who;
   },
   async signIn(email) {
-    const id = email === 'admin@lawa.org' ? 'admin' : this.db.staff.find(p => p.active && p.email === email)?.id;
+    const id = email === 'admin@lawa.org' ? 'admin' : DEMO_ADMINS[email] ? email : this.db.staff.find(p => p.active && p.email === email)?.id;
     if (!id) throw new Error('No account with that ID');
     this.who = id; try { localStorage.setItem('landside-demo-user-v11', id); } catch {}
   },
@@ -594,7 +610,7 @@ const demoApi = {
   },
   async postMessage(body) {
     const t = body.trim(); if (!t) throw new Error('Message is empty');
-    const nm = state.me?.short_name || (isAdmin() ? 'Admin' : null); if (!nm) throw new Error('Sign in first');
+    const nm = state.me ? state.me.short_name : isAdmin() ? myName() : null; if (!nm) throw new Error('Sign in first');
     this.db.messages.push({ id: (this.db.messages.at(-1)?.id || 0) + 1, created_at: new Date().toISOString(), staff_id: state.me?.id || null,
       sender_email: state.me?.email || 'admin', sender_name: nm, body: t.slice(0, 1000) });
     this.save();
@@ -610,14 +626,14 @@ const demoApi = {
   async pushKey() { throw new Error('Notifications work in the live app, not the demo'); },
   async setPrefs(p) { if (!state.me) throw new Error('Your login is not linked to anyone on the roster'); (this.db.notifyPrefs ||= {})[state.me.id] = p; this.save(); },
   async otPost(d, code, slots) {
-    if (!canAssignOT()) throw new Error('Only an ASO III, the Chief or the admin can open OT');
+    if (!canAssignOT()) throw new Error('Only an ASO III, the Chief or an admin with OT access can open OT');
     const ex = this.db.otPosts.find(x => x.work_date === d && x.shift_code === code && x.status === 'open');
     if (ex) ex.slots = slots;
-    else this.db.otPosts.push({ id: crypto.randomUUID(), work_date: d, shift_code: code, slots, status: 'open', created_by_name: state.me?.short_name || 'Admin', created_at: new Date().toISOString() });
+    else this.db.otPosts.push({ id: crypto.randomUUID(), work_date: d, shift_code: code, slots, status: 'open', created_by_name: myName(), created_at: new Date().toISOString() });
     this.log('ot_posts', 'OPEN', { work_date: d, shift_code: code, slots }); this.save();
   },
   async otUnpost(d, code) {
-    if (!canAssignOT()) throw new Error('Only an ASO III, the Chief or the admin can remove OT');
+    if (!canAssignOT()) throw new Error('Only an ASO III, the Chief or an admin with OT access can remove OT');
     const post = this.db.otPosts.find(x => x.work_date === d && x.shift_code === code && x.status === 'open');
     const opp = otOpps(d).find(o => o.code === code);
     if (opp && opp.assigned.length > opp.assignable - (post?.slots || 0)) throw new Error('Someone is already assigned to this OT — ask the admin to remove it from the schedule first');
@@ -631,15 +647,14 @@ const demoApi = {
     ex.status = 'withdrawn'; ex.decided_at = new Date().toISOString(); this.save();
   },
   async otAssign(id) {
-    if (!canAssignOT()) throw new Error('Only an ASO III, the Chief or the admin can assign OT');
+    if (!canAssignOT()) throw new Error('Only an ASO III, the Chief or an admin with OT access can assign OT');
     const sg = this.db.otSignups.find(x => x.id === id);
     if (!sg || sg.status !== 'interested') throw new Error('That sign-up is no longer open');
-    if (sg.staff_id === state.me?.id && !isAdmin()) throw new Error("You can't assign OT to yourself");
     const opp = otOpps(sg.work_date).find(o => o.code === sg.shift_code);
     if (!opp?.canAssignNow) throw new Error('No OT position open to assign — the leave may not be approved yet');
     const why = otClash(staffById(sg.staff_id), sg.work_date, sg.shift_code); if (why) throw new Error("Can't assign: " + why);
-    const by = state.me?.short_name || 'Admin', now = new Date().toISOString();
-    Object.assign(sg, { status: 'assigned', decided_by_name: by, decided_at: now });
+    const by = myName(), now = new Date().toISOString();
+    Object.assign(sg, { status: 'assigned', decided_by_name: by, decided_at: now, self_assigned: sg.staff_id === state.me?.id || sg.staff_id === state.adminOwner });
     if (opp.assigned.length + 1 >= opp.assignable)     // all positions filled
       for (const x of this.db.otSignups) if (x.work_date === sg.work_date && x.shift_code === sg.shift_code && x.status === 'interested')
         Object.assign(x, { status: 'not_selected', decided_by_name: by, decided_at: now });
@@ -649,7 +664,7 @@ const demoApi = {
     const r = this.db.requests.find(x => x.id === id);
     if (!r || r.status !== 'pending') throw new Error('This request was already decided');
     if (!canApprove(r)) throw new Error('You are not allowed to approve this request');
-    const by = state.me?.short_name || 'Admin';
+    const by = myName();
     if (approve) this.applyApproved(r, by);
     else Object.assign(r, { status: 'denied', decided_at: new Date().toISOString(), decided_by_name: by });
     this.log('requests', approve ? 'APPROVE' : 'DENY', r); this.save();
@@ -683,7 +698,10 @@ const supaApi = {
     [state.shiftTypes, state.staff, state.rotations, state.exceptions, state.holidays, state.requests, state.otSignups, state.otPosts] = r.map(x => this.ok(x));
     await this.loadMessages().catch(() => { state.messages = []; });
     state.me = state.staff.find(p => p.email === this.email) || null;
-    state.admin = !!this.ok(await this.sb.rpc('is_admin'));
+    const ma = await this.sb.rpc('my_admin');
+    if (ma.error) { state.admin = !!this.ok(await this.sb.rpc('is_admin')); state.canOT = state.admin; state.adminOwner = null; state.adminLabel = state.admin ? 'Admin' : null; }
+    else { const a = (Array.isArray(ma.data) ? ma.data[0] : ma.data) || {};
+      state.admin = !!a.is_admin; state.canOT = !!a.can_ot; state.adminOwner = a.owner_staff || null; state.adminLabel = state.admin && !state.me ? a.label : null; }
     state.signedIn = true;
     const { data: u } = await this.sb.auth.getUser();
     state.mustChange = !u?.user?.user_metadata?.pw_set;   // first sign-in with the default password
@@ -751,8 +769,9 @@ async function run(fn, okMsg) {
 }
 const isAdmin = () => !!state.admin;
 // "jchang" → jchang@lawa.org, "admin" → admin@lawa.org (the shared admin ID)
-const loginEmail = v => { v = v.trim().toLowerCase(); return v.includes('@') ? v : `${v}@lawa.org`; };
-const canEdit = p => isAdmin() || (!!state.me && state.me.id === p.id);
+const loginEmail = v => { v = v.trim().toLowerCase(); return v.includes('@') ? v : v.endsWith('.admin') ? `${v}@landside.ops` : `${v}@lawa.org`; };
+const ownedByMyAdmin = id => !!state.adminOwner && state.adminOwner === id;   // an admin login can't edit its owner's records
+const canEdit = p => (isAdmin() && !ownedByMyAdmin(p.id)) || (!!state.me && state.me.id === p.id);
 const shiftTime = (s, st) => {
   if (!timed(st)) return '';
   const iv = interval(s, st);
@@ -781,7 +800,7 @@ const ICON = {
   out: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
 };
 const initials = n => n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-const roleText = () => isAdmin() && !state.me ? 'Administrator' : state.me ? `${state.me.title || ''}${isAdmin() ? ' · admin' : ''}` : '';
+const roleText = () => isAdmin() && !state.me ? `Administrator${state.canOT ? ' · OT access' : ''}` : state.me ? `${state.me.title || ''}${isAdmin() ? ' · admin' : ''}` : '';
 function renderTabs() {
   const tabs = [['schedule', 'Schedule']];
   if (state.me) tabs.push(['requests', 'My requests']);
@@ -792,7 +811,7 @@ function renderTabs() {
   tabs.push(['account', 'Account']);
   if (!tabs.some(t => t[0] === state.tab)) state.tab = 'schedule';
   document.getElementById('tabs').innerHTML = tabs.map(([k, l]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${ICON[k]}<span>${l}</span></button>`).join('');
-  const name = state.me?.full_name || (isAdmin() ? 'Landside Admin' : '');
+  const name = state.me?.full_name || (isAdmin() ? state.adminLabel || 'Landside Admin' : '');
   document.getElementById('who').innerHTML = `<div class="uname">${esc(name)}<small>${esc(roleText())}</small></div>
     <div class="avatar" title="${esc(name)}">${esc(initials(name || '?'))}</div>
     <button class="iconbtn" id="signOut" title="Sign out">${ICON.out}<span>Sign out</span></button>`;
@@ -844,7 +863,7 @@ function renderSchedule() {
     if (!people.length) continue;
     html += `<tr class="grp"><td colspan="${days.length + 1}">${label}</td></tr>`;
     for (const p of people) {
-      const edBase = isAdmin() || state.me?.id === p.id;
+      const edBase = (isAdmin() && !ownedByMyAdmin(p.id)) || state.me?.id === p.id;
       const trn = days.some(s => isTrainee(p, s));
       const noPat = !state.rotations.some(r => r.staff_id === p.id);
       html += `<tr class="${state.me?.id === p.id ? 'me' : ''}"><td class="nm">${esc(p.short_name)}${trn ? ` <span class="trb" title="Training through ${md(p.trainee_until)}">Training</span>` : ''}${noPat ? `<div class="tbd">Schedule TBD</div>` : ''}</td>` + days.map(s => {
@@ -942,7 +961,7 @@ function otBlock(x, { inSheet } = {}) {
   const leaveCode = p => assignment(p, d).ex?.leave_code || state.requests.find(r => r.status === 'pending' && r.staff_id === p.id && r.start_date <= d && d <= r.end_date)?.leave_code || 'off';
   const queue = full ? '' : list.length ? `<ol class="queue">${list.map(g => {
       const p = staffById(g.staff_id), clash = otClash(p, d, x.code);
-      const assignBtn = canAssignOT() && (isAdmin() || g.staff_id !== me?.id)
+      const assignBtn = canAssignOT()
         ? (!x.canAssignNow ? `<button class="btn sm" disabled title="Approve the leave first">Assign</button>`
           : clash ? `<span class="warn" style="margin:0">${esc(clash)}</span>` : `<button class="btn sm primary" data-otassign="${g.id}">Assign</button>`) : '';
       return `<li><span><b>${esc(p?.short_name)}</b>${isTrainee(p, d) ? ' <span class="trb">trainee</span>' : ''} <span class="muted">${new Date(g.created_at).toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></span>${assignBtn}</li>`;
@@ -959,7 +978,7 @@ function otBlock(x, { inSheet } = {}) {
       ${x.gap && x.post ? `<div class="time">Leave ${x.gap.pending ? 'pending approval' : 'approved'}</div>` : ''}
       <div class="time">${inSheet ? '' : `${DOW[dow(d)]} ${md(d)} · `}${shiftTime(d, st) || 'Day shift'}${x.capacity > 1 ? ` · ${x.capacity} positions` : ''}</div>
       ${x.leavers.length ? `<div class="time">Off: ${x.leavers.map(p => `${esc(p.short_name)} (${esc(leaveCode(p))})`).join(', ')}</div>` : ''}
-      ${x.assigned.length ? `<div class="time"><b>Assigned:</b> ${x.assigned.map(g => esc(staffById(g.staff_id)?.short_name)).join(', ')}</div>` : ''}
+      ${x.assigned.length ? `<div class="time"><b>Assigned:</b> ${x.assigned.map(g => `${esc(staffById(g.staff_id)?.short_name)}${g.decided_by_name ? ` <span class="muted">(by ${esc(g.decided_by_name)})</span>` : ''}${g.self_assigned ? ' <span class="selfot">self-assigned</span>' : ''}`).join(', ')}</div>` : ''}
       ${full ? '' : `<div class="olabel" style="margin-top:8px">Sign-up list</div>${queue}`}
       ${!full && !x.canAssignNow && canAssignOT() && list.length ? `<div class="time">You can assign once the leave is approved.</div>` : ''}
       ${me && block && !mine && !full ? `<div class="time">You can't sign up: ${esc(block)}</div>` : ''}
@@ -1140,7 +1159,7 @@ function logEvents() {
   for (const g of state.otSignups) {
     ev.push({ at: g.created_at, who: g.staff_id, action: 'Signed up for OT', type: 'ot', what: otWhat(g), by: name(g.staff_id) });
     if (g.decided_at && g.status !== 'interested') ev.push({ at: g.decided_at, who: g.staff_id, type: 'ot',
-      action: { assigned: 'OT assigned', not_selected: 'OT not selected', withdrawn: 'Withdrew from OT' }[g.status], what: otWhat(g),
+      action: { assigned: g.self_assigned ? 'OT self-assigned' : 'OT assigned', not_selected: 'OT not selected', withdrawn: 'Withdrew from OT' }[g.status], what: otWhat(g),
       by: g.status === 'withdrawn' ? name(g.staff_id) : (g.decided_by_name || '—') });
   }
   for (const x of state.otPosts) ev.push({ at: x.created_at, who: null, action: 'Opened OT', type: 'ot',
@@ -1192,6 +1211,18 @@ function stashHours(box) {                 // put the visible start/end into the
   box.dataset.hcopy = JSON.stringify(copy); return copy;
 }
 const readHours = row => stashHours(row.querySelector('.hrsed'));
+// Future pattern changes already scheduled for this person
+// Pay periods that haven't started yet (plus the current one if it starts today), next ~6 months
+function ppChoices() {
+  const t = todayStr(); let s = ppStart(t); if (s < t) s = addDays(s, 14);
+  return [...Array(14)].map((_, i) => { const a = addDays(s, i * 14), b = addDays(a, 13);
+    return `<option value="${a}">${ppLabel(a)} · ${DOW[dow(a)]} ${md(a)} – ${md(b)}</option>`; }).join('');
+}
+function upcoming(staffId) {
+  const t = todayStr(), list = state.rotations.filter(r => r.staff_id === staffId && r.effective_from > t)
+    .sort((a, b) => a.effective_from.localeCompare(b.effective_from));
+  return list.map(r => `<br><span class="upc">New pattern from ${md(r.effective_from)}</span>`).join('');
+}
 function renderAdmin() {
   if (!isAdmin()) return renderSchedule();
   const shifts = sortedShifts(), cur = ppStart(todayStr());
@@ -1209,12 +1240,14 @@ function renderAdmin() {
       <td><input data-k="email" value="${esc(p.email)}" style="min-width:190px">
           <div style="display:flex;gap:8px;margin-top:4px;align-items:center"><select data-k="role" style="width:auto"><option ${p.role === 'user' ? 'selected' : ''}>user</option><option ${p.role === 'admin' ? 'selected' : ''}>admin</option></select>
           <label style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" data-k="active" ${p.active ? 'checked' : ''}>active</label></div></td>
-      <td><button class="btn sm" data-savestaff="${p.id}">Save</button></td></tr>
-    <tr data-rot="${p.id}"><td class="muted">2-week pattern${r ? `<br>since ${md(r.effective_from)}` : '<br><b>not set</b>'}</td>
+      <td>${ownedByMyAdmin(p.id) ? '<span class="muted ownlock">Your own record.<br>Another admin must change it.</span>' : `<button class="btn sm" data-savestaff="${p.id}">Save</button>`}</td></tr>
+    <tr data-rot="${p.id}"><td class="muted">2-week pattern${r ? `<br>since ${md(r.effective_from)}` : '<br><b>not set</b>'}${upcoming(p.id)}</td>
       <td colspan="2"><div class="pat"><span></span>${DL.map(d => `<span style="text-align:center">${d}</span>`).join('')}
         <span>Wk 1</span>${pat.slice(0, 7).map(patSel).join('')}<span>Wk 2</span>${pat.slice(7).map((c, i) => patSel(c, i + 7)).join('')}</div>
+        <label class="effrow"><b>Effective pay period</b><select data-k="rot_pp">${ppChoices()}</select></label>
+        <div class="muted effnote">Wk 1 / Wk 2 follow the pay period. Approved leave and one-off changes stay as they are.</div>
         </td>
-      <td><button class="btn sm" data-saverot="${p.id}">Apply</button></td></tr></tbody>`;
+      <td>${ownedByMyAdmin(p.id) ? '' : `<button class="btn sm" data-saverot="${p.id}">Apply</button>`}</td></tr></tbody>`;
   }).join('');
   const hols = [...state.holidays].sort((a, b) => a.holiday_date.localeCompare(b.holiday_date))
     .map(h => `<tr><td>${DOW[dow(h.holiday_date)]} ${md(h.holiday_date)}/${h.holiday_date.slice(0, 4)}</td><td>${esc(h.name)}</td><td><button class="btn sm danger" data-delhol="${h.id}">Remove</button></td></tr>`).join('');
@@ -1282,10 +1315,10 @@ function renderChangePw() {
     </div>`;
 }
 function renderAccount() {
-  const name = state.me?.full_name || 'Landside Admin';
+  const name = state.me?.full_name || state.adminLabel || 'Landside Admin';
   $app.innerHTML = `<div class="form card" style="max-width:420px">
     <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px"><div class="avatar" style="width:44px;height:44px;font-size:15px">${esc(initials(name))}</div>
-      <div><div style="font-weight:700;font-size:16px">${esc(name)}</div><div class="muted">${esc(state.me?.email || 'admin')} · ${esc(roleText())}</div></div></div>
+      <div><div style="font-weight:700;font-size:16px">${esc(name)}</div><div class="muted">${state.me ? esc(state.me.email) + ' · ' : ''}${esc(roleText())}</div></div></div>
     ${state.me || isAdmin() ? '' : `<p class="gap">This account is not linked to a staff record. Please contact the administrator.</p>`}
     ${state.me ? alertsBox() : ''}
     <section class="acct-sec"><h3>Change password</h3>
@@ -1401,7 +1434,7 @@ document.addEventListener('click', async e => {
   const cell = e.target.closest('td[data-cell]');
   if (cell) {
     const [id, s] = cell.dataset.cell.split('|');
-    if (isAdmin()) return openEditor(id, s);
+    if (isAdmin() && !ownedByMyAdmin(id)) return openEditor(id, s);
     state.draft = newDraft(s); state.tab = 'requests'; render(); window.scrollTo(0, 0); return;
   }
   const t = e.target.closest('button'); if (!t) return;
@@ -1449,7 +1482,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'signOut' || t.id === 'signOut2') return run(() => api.signOut(), 'Signed out');
   if (t.id === 'setPw') {
     const pw = document.getElementById('newPw').value, pw2 = document.getElementById('newPw2');
-    if (pw.length < 8) return toast('Use at least 8 characters', true);
+    if (pw.length < 8) return toast('Use at least 8 characters.', true);
     const hex = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw.toLowerCase())))].map(b => b.toString(16).padStart(2, '0')).join('');
     if (hex === '5bff375019c86eceb9fceaef032998b9ece0987e0314fa81bad7de11222a2d43') return toast("Can't reuse the default password", true);   // hash of the default password
     if (pw2 && pw2.value !== pw) return toast("Passwords don't match", true);
@@ -1470,7 +1503,13 @@ document.addEventListener('click', async e => {
   if (t.dataset.saverot) {
     const row = document.querySelector(`tr[data-rot="${t.dataset.saverot}"]`);
     const pattern = [...row.querySelectorAll('[data-pi]')].sort((a, b) => a.dataset.pi - b.dataset.pi).map(s => s.value);
-    return run(() => api.setRotation(t.dataset.saverot, pattern, ppStart(todayStr())), 'Pattern updated');
+    const id = t.dataset.saverot, from = row.querySelector('[data-k=rot_pp]').value;
+    if (!from) return toast('Choose a pay period.', true);
+    if (from < todayStr()) return toast('The effective date cannot be in the past.', true);
+    const later = state.rotations.filter(r => r.staff_id === id && r.effective_from > from);
+    if (later.length && !confirm(`This replaces the pattern already scheduled from ${later.map(r => md(r.effective_from)).join(', ')}. Continue?`)) return;
+    const nm = state.staff.find(x => x.id === id)?.short_name || '';
+    return run(() => api.setRotation(id, pattern, from), `${nm} pattern updated, effective ${DOW[dow(from)]} ${md(from)}`);
   }
   if (t.dataset.savest) {
     const row = document.querySelector(`tr[data-st="${t.dataset.savest}"]`);
