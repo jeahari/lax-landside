@@ -267,6 +267,10 @@
   .crm{margin:10px 0;font-size:14px}
   .cdiff{font-size:13px;margin-top:6px;display:flex;flex-direction:column;gap:2px}
   .cdiff s{color:#9AA5B1}
+  .vlog{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .vlr{padding:10px 12px;border-top:1px solid #EEF1F5} .vlr:first-child{border-top:0}
+  .vlt{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .vlw{margin-left:auto;font-size:12px}
+  .vld{font-size:13.5px;margin-top:4px} .vlb{font-size:12px;color:var(--muted);margin-top:2px}
   .vhdr{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:4px 0 14px}
   .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
   .vcard{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -1030,7 +1034,7 @@ function navGroups() {
         ...(state.me ? [['requests', 'My requests']] : []),
         ...(isApprover() ? [['approvals', `Time approval${badge(nAppr)}`]] : []),
         ['log', 'Log'], ...(isAdmin() ? [['admin', 'Admin']] : [])] },
-    { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
+    { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ['vlog', 'Log'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
     { key: 'phone', label: 'Phone numbers', short: 'Phone', icon: 'phone', n: nRev, subs: [['contacts', 'Phone numbers'], ['cedit', 'Edit'],
         ...(isAdmin() ? [['creview', `Review${badge(nRev)}`]] : [])] },
     { key: 'chat', label: 'Chat', icon: 'chat', n: nChat, subs: [['chat', 'Chat']] },
@@ -1452,6 +1456,26 @@ function openVHist(id) {
     <p class="muted" style="font-size:12px">Last 90 days.</p>
     <div style="display:flex;justify-content:flex-end"><button class="btn" data-close="1">Close</button></div></div></div>`;
 }
+// Vehicle log: every check-out, return, move, note and service change (last 90 days)
+function renderVLog() {
+  const vs = state.vehicles || [], vu = id => vs.find(v => v.id === id)?.unit || 'Vehicle', f = state.vlogF ||= 'all', ev = [];
+  for (const t of state.vtrips || []) {
+    ev.push({ at: t.out_at, v: t.vehicle_id, action: 'Checked out', cls: 'pending', what: '', by: t.driver_name });
+    if (t.in_at) ev.push({ at: t.in_at, v: t.vehicle_id, action: 'Returned', cls: 'approved',
+      what: [t.in_location && `Parked at ${t.in_location}`, t.in_by_name && t.in_by_name !== t.driver_name && `for ${t.driver_name}`].filter(Boolean).join(' · '), by: t.in_by_name || t.driver_name });
+  }
+  for (const n of state.vnotes || []) ev.push({ at: n.created_at, v: n.vehicle_id,
+    action: { out: 'Out of service', back: 'Back in service', moved: 'Moved', note: 'Note' }[n.kind], cls: { out: 'denied', back: 'approved', moved: 'cancelled', note: 'cancelled' }[n.kind],
+    what: n.kind === 'moved' ? `Now at ${n.body}` : n.body, by: n.author_name });
+  const list = ev.filter(e => e.at && (f === 'all' || e.v === f)).sort((a, b) => b.at.localeCompare(a.at));
+  const fmt = iso => { const d = new Date(iso); return `${DOW[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(2)} · ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`; };
+  $app.innerHTML = `<div class="logbar"><h3 class="sect" style="margin:0">Vehicle log</h3>
+      <select id="vlogF" style="width:auto"><option value="all">All vehicles</option>${vs.map(v => `<option value="${v.id}" ${f === v.id ? 'selected' : ''}>${esc(v.unit)} · ${esc(v.name)}</option>`).join('')}</select></div>
+    ${list.length ? `<div class="vlog">${list.map(e => `<div class="vlr"><div class="vlt"><b>${esc(vu(e.v))}</b><span class="st ${e.cls}">${esc(e.action)}</span><span class="muted vlw">${fmt(e.at)}</span></div>
+        ${e.what ? `<div class="vld">${esc(e.what)}</div>` : ''}<div class="vlb">by ${esc(e.by)}</div></div>`).join('')}</div>
+      <p class="muted" style="font-size:12px">Last 90 days.</p>` : '<p class="muted">No vehicle activity yet.</p>'}`;
+  document.getElementById('vlogF').onchange = e => { state.vlogF = e.target.value; renderVLog(); };
+}
 // Admin: manage the vehicle list and photos
 function renderVManage() {
   if (!isAdmin()) { state.tab = 'vehicles'; return render(); }
@@ -1670,13 +1694,6 @@ function logEvents() {
   }
   for (const x of state.otPosts) ev.push({ at: x.created_at, who: null, action: 'Opened OT', type: 'ot',
     what: `${shiftByCode(x.shift_code)?.name} × ${x.slots} · ${DOW[dow(x.work_date)]} ${md(x.work_date)}`, by: x.created_by_name || '—' });
-  const vu = id => state.vehicles?.find(v => v.id === id)?.unit || 'Vehicle';
-  for (const t of state.vtrips || []) {
-    ev.push({ at: t.out_at, who: t.staff_id, action: 'Vehicle out', type: 'vehicle', what: vu(t.vehicle_id), by: t.driver_name });
-    if (t.in_at) ev.push({ at: t.in_at, who: t.staff_id, action: 'Vehicle returned', type: 'vehicle', what: `${vu(t.vehicle_id)}${t.in_location ? ' · ' + t.in_location : ''}`, by: t.in_by_name || t.driver_name });
-  }
-  for (const n of state.vnotes || []) if (n.kind !== 'note') ev.push({ at: n.created_at, who: null, type: 'vehicle',
-    action: { out: 'Out of service', back: 'Back in service', moved: 'Vehicle moved' }[n.kind], what: `${vu(n.vehicle_id)} · ${n.body}`, by: n.author_name });
   return ev.filter(e => e.at).sort((a, b) => b.at.localeCompare(a.at));
 }
 function renderLog() {
@@ -1692,7 +1709,7 @@ function renderLog() {
       <h3 class="sect" style="margin:0">${all ? 'Activity log' : 'My activity'}</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         ${all ? `<select data-logf="who" style="width:auto"><option value="all">All users</option>${activeStaff().map(p => `<option value="${p.id}" ${f.who === p.id ? 'selected' : ''}>${esc(p.short_name)}</option>`).join('')}</select>` : ''}
-        <select data-logf="type" style="width:auto"><option value="all">All activity</option><option value="request" ${f.type === 'request' ? 'selected' : ''}>Time off & changes</option><option value="ot" ${f.type === 'ot' ? 'selected' : ''}>OT</option><option value="vehicle" ${f.type === 'vehicle' ? 'selected' : ''}>Vehicles</option></select>
+        <select data-logf="type" style="width:auto"><option value="all">All activity</option><option value="request" ${f.type === 'request' ? 'selected' : ''}>Time off & changes</option><option value="ot" ${f.type === 'ot' ? 'selected' : ''}>OT</option></select>
       </div></div>
     ${ev.length ? `<div class="scroll"><table class="t log"><thead><tr><th>Date / time</th>${all ? '<th>Employee</th>' : ''}<th>Action</th><th>Details</th><th>By</th></tr></thead><tbody>
       ${ev.map(e => `<tr><td class="nowrap">${fmt(e.at)}</td>${all ? `<td><b>${esc(e.who ? staffById(e.who)?.short_name : '—')}</b></td>` : ''}
@@ -1835,7 +1852,7 @@ function renderAccount() {
       <div><div style="font-weight:700;font-size:16px">${esc(name)}</div><div class="muted">${state.me ? esc(state.me.email) + ' · ' : ''}${esc(roleText())}</div></div></div>
     ${state.me || isAdmin() ? '' : `<p class="gap">This account is not linked to a staff record. Please contact the administrator.</p>`}
     ${state.me ? `<section class="acct-sec"><h3>My phone numbers</h3>
-      <p class="muted acct-lead">Shown to the group on the Phone numbers page. Leave cell blank if you'd rather not share it.</p>
+      <p class="muted acct-lead">Visible only to signed-in Landside Operations staff, for internal use. Add the numbers the group can reach you on while on duty.</p>
       <div class="cgrid" style="margin-top:0"><div class="f"><label>Desk</label><input id="myDesk" type="tel" value="${esc(state.me.desk_phone || '')}" placeholder="424-646-0000"></div>
         <div class="f"><label>Cell</label><input id="myCell" type="tel" value="${esc(state.me.cell_phone || '')}" placeholder="310-555-0000"></div></div>
       <button class="btn primary" id="savePhones">Save numbers</button></section>` : ''}
@@ -1937,7 +1954,7 @@ function render() {
   $auth.hidden = true; $auth.innerHTML = ''; $shell.hidden = false;
   document.getElementById('appfoot').innerHTML = DISCLAIMER;
   renderTabs();
-  ({ schedule: renderSchedule, vehicles: renderVehicles, vmanage: renderVManage, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
+  ({ schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
 }
 async function refresh() {
   try { await api.load(); if (state.tab === 'admin') await api.loadLog(); } catch (e) { toast(e.message, true); }
