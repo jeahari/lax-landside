@@ -127,6 +127,8 @@
   .sch td.c.ed{cursor:pointer}
   .sch td.c.ed:hover{outline:2px solid #7FB2E5;outline-offset:-2px}
   .sch td.past,.sch th.past{opacity:.38}
+  .sch td.dbl{background:linear-gradient(90deg,var(--c1) 0 50%,var(--c2) 50% 100%);color:var(--navy);font-weight:700}
+  .lg-dbl{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;background:linear-gradient(90deg,var(--D) 50%,var(--S) 50%)}
   .sch td.D{background:var(--D);color:var(--Dk)} .sch td.S{background:var(--S);color:var(--Sk)} .sch td.N{background:var(--N);color:var(--Nk)}
   .sch td.L{background:repeating-linear-gradient(135deg,#EEF0F3 0 4px,#E3E6EB 4px 8px);color:#3E4A5B;font-size:10px}
   .sch td.x{position:relative} .sch td.x::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:#14202E;opacity:.55}
@@ -255,6 +257,7 @@
   .mapadd label.btn{cursor:pointer}
   .crow{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 12px;border-top:1px solid #EEF1F5;flex-wrap:wrap}
   .corgcard .crow:first-of-type{border-top:0}
+  .crow.cshared{background:#F2F8F4} .crow.cshared .cname{color:var(--navy)}
   .cname{font-weight:700} .cnote{font-size:12px;color:#5b6675;margin-top:2px}
   .cact{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .btn.call{display:inline-flex;gap:6px;align-items:center;background:#EAF3EE;border-color:#BFE0CC;color:#14532D;font-weight:600;text-decoration:none}
@@ -309,6 +312,8 @@
   nav.subtabs button{background:none;border:0;color:var(--muted);font:600 13.5px Inter,system-ui;padding:10px 12px 8px;border-bottom:2.5px solid transparent;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px}
   nav.subtabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
   nav.subtabs .badge{position:static;margin-left:2px}
+  input.tm{min-width:96px} input.tm.bad{border-color:#D92D20;background:#FEF3F2}
+  .tbd.note{color:#1D4F91;font-weight:600}
   .selfot{display:inline-block;font-size:10.5px;font-weight:700;color:#8A5A00;background:#FFF4DC;border:1px solid #F0C36B;border-radius:4px;padding:0 4px;margin-left:2px}
   .pat select.D{background:var(--D)} .pat select.S{background:var(--S)} .pat select.N{background:var(--N)}
   .sch td.pend{background-image:repeating-linear-gradient(135deg,rgba(232,150,0,.38) 0 4px,rgba(255,255,255,.0) 4px 8px)!important;outline:2px dashed #D08A00;outline-offset:-3px;color:#7A4D00;font-style:italic}
@@ -389,6 +394,33 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const md = s => { const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
 const t5 = t => (t || '').slice(0, 5);
+// Times: type 2230, 22:30, 530, 10:30pm … → stored as "22:30", shown as "10:30 PM"
+function toHHMM(v) {
+  let x = String(v ?? '').trim().toLowerCase().replace(/\s+/g, '').replace(/\./g, '');
+  if (!x) return '';
+  const ap = x.match(/(am?|pm?)$/)?.[1]?.[0]; if (ap) x = x.replace(/(am?|pm?)$/, '');
+  let h, m;
+  if (/^\d{1,2}:\d{2}$/.test(x)) [h, m] = x.split(':').map(Number);
+  else if (/^\d{3,4}$/.test(x)) { h = +x.slice(0, -2); m = +x.slice(-2); }
+  else if (/^\d{1,2}$/.test(x)) { h = +x; m = 0; }
+  else return null;
+  if (ap) { if (h < 1 || h > 12) return null; h = h % 12 + (ap === 'p' ? 12 : 0); }
+  if (h > 23 || m > 59) return null;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+function fmt12(hhmm) {
+  const v = toHHMM(t5(hhmm)); if (!v) return '';
+  const [h, m] = v.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+const tmIn = (attrs, val, style = '') => `<input type="text" class="tm" autocomplete="off" placeholder="e.g. 2230" value="${fmt12(val)}" ${attrs} ${style ? `style="${style}"` : ''}>`;
+const tmv = el => toHHMM(el?.value) || null;
+document.addEventListener('focusout', e => {
+  const el = e.target; if (!el.classList?.contains('tm')) return;
+  const v = toHHMM(el.value);
+  if (v === null) { el.classList.add('bad'); toast('Enter a time like 2230, 22:30 or 10:30 PM', true); el.value = ''; return; }
+  el.classList.remove('bad'); el.value = fmt12(v);
+});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // pay periods: PP 01 is the period that contains July 1
@@ -435,12 +467,13 @@ function assignment(p, s) {
   const regular = patternCode(rotationFor(p.id, s), s);
   const hol = holidayOn(s);
   const ex = exceptionFor(p.id, s);
-  if (ex) return ex.kind === 'off' ? { code: null, leave: ex.leave_code || null, ex, regular } : { code: ex.shift_code, ex, regular, hol };
+  if (ex) return ex.kind === 'off' ? { code: null, leave: ex.leave_code || null, ex, regular } : { code: ex.shift_code, code2: ex.shift_code2 || null, ex, regular, hol };
   if (hol && p.grp === 'admin') return { code: null, leave: 'HO', regular, hol };  // admin support is off on City holidays
   return { code: regular, regular, hol };
 }
 const otOf = (p, d) => state.otSignups.filter(g => g.staff_id === p.id && g.work_date === d && g.status === 'assigned').map(g => g.shift_code);
-const worksShift = (p, d, code) => assignment(p, d).code === code || otOf(p, d).includes(code);
+const worksShift = (p, d, code) => { const a = assignment(p, d); return a.code === code || a.code2 === code || otOf(p, d).includes(code); };
+const SHIFT_ORDER = { N: 0, D: 1, S: 2 };      // Grave (ends this morning) → Day → Swing
 const crew = (s, code) => activeStaff().filter(p => worksShift(p, s, code));
 // trainees are shown but don't count toward coverage
 const levelOf = p => p?.level || 1;
@@ -514,8 +547,8 @@ function otClash(p, d, code) {
   if (a.leave && a.leave !== 'HO') return 'on leave that day';
   const set = new Set();
   for (let i = -2; i <= 2; i++) {
-    const dd = addDays(d, i), c = assignment(p, dd).code;
-    if (c) set.add(slotOf(dd, c));
+    const dd = addDays(d, i), aa = assignment(p, dd);
+    for (const c of [aa.code, aa.code2]) if (c) set.add(slotOf(dd, c));
     for (const o of otOf(p, dd)) set.add(slotOf(dd, o));
   }
   const k = slotOf(d, code);
@@ -544,7 +577,7 @@ const parseHours = h => { const m = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.ex
 const hoursFor = (p, code) => parseHours(p.hours?.[code]);
 function personTimes(p, d, code) {
   const ex = assignment(p, d).ex, st = shiftByCode(code);
-  if (ex?.kind === 'work' && ex.shift_code === code && ex.start_time) return [t5(ex.start_time), t5(ex.end_time)];
+  if (ex?.kind === 'work' && (ex.shift_code === code || ex.shift_code2 === code) && ex.start_time) return [t5(ex.start_time), t5(ex.end_time)];  // a double's hours cover both shifts
   return hoursFor(p, code) || (timed(st) ? [t5(st.start_time), t5(st.end_time)] : null);
 }
 function personInterval(p, d, code) {
@@ -601,6 +634,7 @@ const DEMO_MAPS = [
   { id: 'm3', org_id: 'o2', title: 'Lot South Route (Sep 2022)', image: 'maps/lot-south.jpg', sort_order: 3 },
 ];
 const DEMO_CONTACTS = [
+  { id: 'c0', category: 'Landside Operations', org: 'Landside Operations', name: 'OPS80 Duty Cell', role: 'Shared duty phone', phone: '310-654-3094', active: true },
   { id: 'c1', category: 'Parking Services', org: 'ABM – CTA & VNY Parking Management', name: 'Freddy Orozco', role: 'General Manager', phone: '310-466-2411', active: true },
   { id: 'c2', category: 'Parking Services', org: 'ABM – Employee Lots, Shuttle Service & Maintenance', name: 'John LeFlore', role: 'General Manager', phone: '424-273-7266', active: true },
   { id: 'c3', category: 'Parking Services', org: 'LAZ – LAX Transportation Shuttles', name: 'Sam Bakr', role: 'General Manager', phone: '310-486-8334', active: true },
@@ -641,6 +675,7 @@ const demoApi = {
     this.db.vehicles ||= DEMO_VEHICLES.map(v => ({ ...v })); this.db.vtrips ||= []; this.db.vnotes ||= [];
     if (!this.db.contactOrgs) { this.db.contacts = DEMO_CONTACTS.map(c => ({ ...c })); this.db.contactOrgs = DEMO_ORGS.map(o => ({ ...o })); this.db.contactMaps = DEMO_MAPS.map(m => ({ ...m })); }
     this.db.contactReqs ||= [];
+    if (!this.db.contacts.some(c => c.id === 'c0')) this.db.contacts.unshift({ ...DEMO_CONTACTS[0] });
     try { this.who = localStorage.getItem('landside-demo-user-v11'); } catch {}
     state.loggedIn = true;
   },
@@ -1002,7 +1037,12 @@ const chipsFor = (s, st) => {
   const c = crew(s, st.code);
   const gap = COVER_SHIFTS.includes(st.code) && covered(s, st.code) === 0 ? `<span class="gap">${c.length ? 'Trainee only' : 'No coverage'}</span>` : '';
   if (!c.length) return gap || `<span class="muted">—</span>`;  // Day may be empty
-  const extra = p => { const ex = assignment(p, s).ex; return otOf(p, s).includes(st.code) && assignment(p, s).code !== st.code ? 'OT' : isTrainee(p, s) ? 'trainee' : hoursLabel(p, s, st.code); };
+  const extra = p => { const a = assignment(p, s), ex = a.ex, pay = ex?.kind === 'work' ? ex.pay_code : null;
+    const hrs = ex?.start_time ? `${t5(ex.start_time)}–${t5(ex.end_time)}` : '';
+    if (a.code2 && (a.code === st.code || a.code2 === st.code)) return ['Double', pay, hrs].filter(Boolean).join(' ');   // same label on both shifts
+    if (otOf(p, s).includes(st.code) && a.code !== st.code) return 'OT';
+    if (isTrainee(p, s)) return 'trainee';
+    return [pay, hoursLabel(p, s, st.code)].filter(Boolean).join(' '); };
   return `<div class="chips">${c.map(p => chipOf(p, extra(p))).join('')}${gap}</div>`;
 };
 const shiftLine = (s, st) => { const std = shiftTime(s, st), mixed = crew(s, st.code).some(p => hoursLabel(p, s, st.code));
@@ -1110,15 +1150,21 @@ function renderSchedule() {
       const edBase = (isAdmin() && !ownedByMyAdmin(p.id)) || state.me?.id === p.id;
       const trn = days.some(s => isTrainee(p, s));
       const noPat = !state.rotations.some(r => r.staff_id === p.id);
-      html += `<tr class="${state.me?.id === p.id ? 'me' : ''}"><td class="nm">${esc(p.short_name)}${trn ? ` <span class="trb" title="Training through ${md(p.trainee_until)}">Training</span>` : ''}${noPat ? `<div class="tbd">Schedule TBD</div>` : ''}</td>` + days.map(s => {
+      html += `<tr class="${state.me?.id === p.id ? 'me' : ''}"><td class="nm">${esc(p.short_name)}${trn ? ` <span class="trb" title="Training through ${md(p.trainee_until)}">Training</span>` : ''}${p.note ? `<div class="tbd note">${esc(p.note)}</div>` : noPat ? `<div class="tbd">Schedule TBD</div>` : ''}</td>` + days.map(s => {
         const a = assignment(p, s);
         const pr = pendingFor(p, s), ed = edBase && s >= today;
         const ots = otOf(p, s);
-        const cls = a.code ? a.code : ots.length ? ots[0] : a.leave ? 'L' : '';
+        const dbl = a.code && a.code2 ? [a.code, a.code2].sort((x, y) => SHIFT_ORDER[x] - SHIFT_ORDER[y]) : null;
+        const cls = dbl ? 'dbl' : a.code ? a.code : ots.length ? ots[0] : a.leave ? 'L' : '';
         const otTxt = ots.length ? (a.code ? '+' + ots.map(c => c === 'N' ? 'G' : c).join('') : 'OT') : '';
-        const txt = otTxt && !pr ? otTxt : pr ? esc(pr.kind === 'leave' ? pr.leave_code : (pr.shift_code === 'N' ? 'G' : pr.shift_code)) : a.leave ? esc(a.leave) : a.code && isTrainee(p, s) ? 'T' : (a.code && a.hol ? 'HO' : '');
-        const tip = ots.length ? ots.map(c => `${shiftByCode(c)?.name} OT`).join(', ') + (a.code ? ` + regular ${shiftByCode(a.code)?.name}` : '') : pr ? `Pending: ${reqWhat(pr)}` : a.ex?.start_time ? `${t5(a.ex.start_time)}–${t5(a.ex.end_time)}` : '';
-        return `<td class="c ${cls} ${a.ex ? 'x' : ''} ${pr ? 'pend' : ''} ${ed ? 'ed' : ''} ${s < today ? 'past' : ''} ${s === today ? 'today' : ''}" ${ed ? `data-cell="${p.id}|${s}"` : ''} ${tip ? `title="${esc(tip)}"` : ''}>${txt}</td>`;
+        const pay = a.ex?.kind === 'work' ? a.ex.pay_code : null;
+        const txt = pay && !pr ? pay : otTxt && !pr ? otTxt : pr ? esc(pr.kind === 'leave' ? pr.leave_code : (pr.shift_code === 'N' ? 'G' : pr.shift_code)) : a.leave ? esc(a.leave) : a.code && isTrainee(p, s) ? 'T' : (a.code && a.hol ? 'HO' : '');
+        const hrs = a.ex?.start_time ? `${fmt12(a.ex.start_time)}–${fmt12(a.ex.end_time)}` : '';
+        const tip = dbl ? `Double: ${dbl.map(c => shiftByCode(c)?.name).join(' + ')}${pay ? ' · ' + pay : ''}${hrs ? ' · ' + hrs : ''}`
+          : pay ? `${shiftByCode(a.code)?.name} · ${pay}${hrs ? ' · ' + hrs : ''}`
+          : ots.length ? ots.map(c => `${shiftByCode(c)?.name} OT`).join(', ') + (a.code ? ` + regular ${shiftByCode(a.code)?.name}` : '') : pr ? `Pending: ${reqWhat(pr)}` : hrs;
+        const dstyle = dbl ? ` style="--c1:var(--${dbl[0]});--c2:var(--${dbl[1]})"` : '';
+        return `<td${dstyle} class="c ${cls} ${a.ex ? 'x' : ''} ${pr ? 'pend' : ''} ${ed ? 'ed' : ''} ${s < today ? 'past' : ''} ${s === today ? 'today' : ''}" ${ed ? `data-cell="${p.id}|${s}"` : ''} ${tip ? `title="${esc(tip)}"` : ''}>${txt}</td>`;
       }).join('') + `</tr>`;
     }
   }
@@ -1151,6 +1197,7 @@ function renderSchedule() {
       <span><span class="sw" style="background:var(--D)"></span>Day</span>
       <span><span class="sw" style="background:var(--S)"></span>Swing ${t5(shiftByCode('S')?.start_time)}–${t5(shiftByCode('S')?.end_time)}</span>
       <span><span class="sw" style="background:var(--N)"></span>Grave ${t5(shiftByCode('N')?.start_time)}–${t5(shiftByCode('N')?.end_time)}</span>
+      <span><span class="sw" style="background:linear-gradient(90deg,var(--D) 50%,var(--S) 50%)"></span>Double (two shifts) · PA = OT</span>
       <span><span class="sw" style="background:repeating-linear-gradient(135deg,#EEF0F3 0 3px,#E3E6EB 3px 6px)"></span>Leave (VC, FH, HO…)</span>
       <span><span class="sw" style="background:repeating-linear-gradient(135deg,rgba(232,150,0,.45) 0 3px,#fff 3px 6px);outline:1.5px dashed #D08A00"></span>Pending approval</span>
       <span><span class="sw" style="background:#F59E0B"></span>OT needed (light = leave still pending)</span>
@@ -1167,20 +1214,26 @@ function openEditor(staffId, s) {
   const p = state.staff.find(x => x.id === staffId), a = assignment(p, s), shifts = sortedShifts();
   const reg = a.regular ? shiftByCode(a.regular)?.name : 'Off';
   const cur = a.ex ? (a.ex.kind === 'off' ? (a.ex.leave_code ? 'L:' + a.ex.leave_code : 'off') : 'W:' + a.ex.shift_code) : 'regular';
+  state.wsel = a.ex?.kind === 'work' ? [a.ex.shift_code, a.ex.shift_code2].filter(Boolean) : a.code ? [a.code] : [];   // start from what they work that day
+  state.wpay = a.ex?.kind === 'work' ? a.ex.pay_code || null : null;
   const custom = a.ex?.leave_code && !ADMIN_LEAVE_CODES.includes(a.ex.leave_code) ? a.ex.leave_code : '';
   const o = (v, label, cls = '') => `<button class="opt ${cls} ${cur === v ? 'on' : ''}" data-set="${v}">${label}</button>`;
   $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet">
     <h3>${esc(p.short_name)} · ${DOW[dow(s)]} ${md(s)}</h3>
     <div class="muted">Regular: <b>${esc(reg)}</b>${holidayOn(s) ? ` · ${esc(holidayOn(s).name)}` : ''}</div>
-    <div class="opts">${o('regular', 'Regular')}${o('off', 'Off')}</div>
+    <div class="olabel">Schedule</div>
+    <div class="opts" id="schOpts">${o('regular', 'HW')}${o('off', 'OFF')}<button class="opt ${state.wpay === 'PA' ? 'on' : ''}" data-wpay="PA">PA</button></div>
+    <div class="muted" id="payHint" style="font-size:12px;margin:-2px 0 6px;${state.wpay ? '' : 'display:none'}">OT pay code <b>${state.wpay || ''}</b>: now pick the shift(s) under Work and click Save work.</div>
     <div class="olabel">Leave</div>
     <div class="opts">${ADMIN_LEAVE_CODES.map(c => o('L:' + c, c)).join('')}<button class="opt" data-custom="1">Other…</button></div>
     <div id="customRow" style="display:${custom ? 'flex' : 'none'};gap:6px;margin-bottom:8px">
       <input id="customCode" maxlength="8" placeholder="e.g. FH/VC" value="${esc(custom)}"><button class="btn primary" data-setcustom="1">Set</button></div>
     <div class="olabel">Work</div>
     <div style="display:flex;gap:6px;align-items:center;margin-top:8px"><span class="muted">Hours (optional)</span>
-      <input type="time" id="exStart" value="${t5(a.ex?.start_time)}" style="width:auto"><span class="muted">to</span><input type="time" id="exEnd" value="${t5(a.ex?.end_time)}" style="width:auto"></div>
-    <div class="opts">${shifts.map(st => o('W:' + st.code, esc(st.name), st.code)).join('')}</div>
+      ${tmIn('id="exStart"', a.ex?.start_time, 'width:110px')}<span class="muted">to</span>${tmIn('id="exEnd"', a.ex?.end_time, 'width:110px')}</div>
+    <div class="muted" style="font-size:12px;margin-top:6px">Pick one shift, or two for a double.</div>
+    <div class="opts" id="wOpts">${shifts.map(st => `<button class="opt ${st.code} ${state.wsel.includes(st.code) ? 'on' : ''}" data-wpick="${st.code}">${esc(st.name)}</button>`).join('')}</div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn primary" data-wsave="1">Save work</button></div>
     <div style="display:flex;justify-content:flex-end"><button class="btn" data-close="1">Close</button></div>
   </div></div>`;
   $modal.dataset.target = `${staffId}|${s}`;
@@ -1190,9 +1243,9 @@ function applyEdit(v) {
   const change = v === 'regular' ? null
     : v === 'off' ? { kind: 'off', shift_code: null, leave_code: null }
     : v.startsWith('L:') ? { kind: 'off', shift_code: null, leave_code: v.slice(2) }
-    : { kind: 'work', shift_code: v.slice(2), leave_code: null,
-        start_time: document.getElementById('exStart')?.value || null, end_time: document.getElementById('exEnd')?.value || null };
-  if (change && change.kind === 'off') Object.assign(change, { start_time: null, end_time: null });
+    : { kind: 'work', shift_code: v.slice(2).split('+')[0], shift_code2: v.slice(2).split('+')[1] || null, pay_code: state.wpay || null, leave_code: null,
+        start_time: tmv(document.getElementById('exStart')), end_time: tmv(document.getElementById('exEnd')) };
+  if (change && change.kind === 'off') Object.assign(change, { start_time: null, end_time: null, shift_code2: null, pay_code: null });
   if (change?.start_time && !change.end_time) return toast('Add an end time too', true);
   $modal.innerHTML = '';
   run(() => api.setException(staffId, s, change), 'Saved');
@@ -1296,8 +1349,8 @@ function renderRequests() {
           <div><label>Leave code</label><select data-f="leave_code">${LEAVE_CODES.map(c => `<option ${f.leave_code === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>`
         : `
           <div><label>Shift</label><select data-f="shift_code">${shifts.map(st => `<option value="${st.code}" ${f.shift_code === st.code ? 'selected' : ''}>${esc(st.name)}</option>`).join('')}</select></div>
-          <div><label>Start (optional)</label><input type="time" data-f="start_time" value="${f.start_time}"></div>
-          <div><label>End (optional)</label><input type="time" data-f="end_time" value="${f.end_time}"></div>`}
+          <div><label>Start (optional)</label>${tmIn('data-f="start_time"', f.start_time)}</div>
+          <div><label>End (optional)</label>${tmIn('data-f="end_time"', f.end_time)}</div>`}
       </div>
       <div class="preview" id="preview">${previewHtml()}</div>
       <div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary" id="sendReq">${levelOf(state.me) >= 3 ? 'Submit' : 'Send for approval'}</button><button class="btn" id="resetReq">Clear</button></div>
@@ -1533,10 +1586,11 @@ function renderContacts() {
   const hit = c => !q || CFIELDS.some(k => String(c[k] || '').toLowerCase().includes(q));
   const orgHit = o => !q || ['name', 'category', 'contract_no', 'services', 'lawa_contacts', 'routes', 'main_phone', 'address', 'notes'].some(k => String(o[k] || '').toLowerCase().includes(q));
   // section → organization → people (same layout as the old phone list)
+  const TEAM = 'Landside Operations', shared = (state.contacts || []).filter(c => c.org === TEAM && hit(c));
   const tree = {};
   const node = (cat, org) => ((tree[cat || 'Other'] ||= {})[org || '—'] ||= { org: orgs.find(o => o.name === org), people: [] });
   for (const o of orgs) if (orgHit(o) || (state.contacts || []).some(c => c.org === o.name && hit(c))) node(o.category, o.name);
-  for (const c of state.contacts || []) if (hit(c) || orgs.some(o => o.name === c.org && orgHit(o))) node(c.category || orgs.find(o => o.name === c.org)?.category, c.org).people.push(c);
+  for (const c of state.contacts || []) if (c.org !== TEAM && (hit(c) || orgs.some(o => o.name === c.org && orgHit(o)))) node(c.category || orgs.find(o => o.name === c.org)?.category, c.org).people.push(c);
   const cats = Object.keys(tree).sort((a, b) => a === 'Other' ? 1 : b === 'Other' ? -1 : a.localeCompare(b));
   const call = (n, label) => `<a class="btn call" href="${telHref(n)}">${ICON.phone}${label ? `<small>${label}</small>` : ''}${esc(n)}</a>`;
   const person = c => `<div class="crow">
@@ -1561,7 +1615,10 @@ function renderContacts() {
   const team = activeStaff().filter(x => !q || [x.full_name, x.short_name, x.desk_phone, x.cell_phone].some(v => String(v || '').toLowerCase().includes(q)))
     .sort((a, b) => rank(a) - rank(b) || a.short_name.localeCompare(b.short_name));
   const lvl = x => ({ 3: 'Chief', 2: 'ASO III', 1: 'ASO II' })[levelOf(x)] || '';
-  const teamCard = team.length ? `<h4 class="corg">Landside Operations</h4><div class="corgcard">${team.map(x => `<div class="crow">
+  const sharedRows = shared.map(c => `<div class="crow cshared">
+      <div class="cmain"><div class="cname">${esc(c.name)}</div>${c.role ? `<div class="muted">${esc(c.role)}</div>` : ''}${c.notes ? `<div class="cnote">${esc(c.notes)}</div>` : ''}</div>
+      <div class="cact">${[c.phone, c.phone2].filter(Boolean).map(n => call(n, '')).join('')}<button class="btn ghost sm" data-csuggest="${c.id}" title="Suggest a change">Edit</button></div></div>`).join('');
+  const teamCard = team.length || shared.length ? `<h4 class="corg">Landside Operations</h4><div class="corgcard">${sharedRows}${team.map(x => `<div class="crow">
       <div class="cmain"><div class="cname">${esc(x.full_name)}</div><div class="muted">${lvl(x)}</div></div>
       <div class="cact">${x.desk_phone ? call(x.desk_phone, 'Desk') : ''}${x.cell_phone ? call(x.cell_phone, 'Cell') : ''}
         ${!x.desk_phone && !x.cell_phone ? `<span class="muted" style="font-size:12px">${state.me?.id === x.id ? 'Add yours in Account' : 'No numbers yet'}</span>` : ''}</div></div>`).join('')}</div>` : '';
@@ -1728,15 +1785,15 @@ function hoursEditor(p) {
   const c = mainShift(p), cur = parseHours(p.hours?.[c]) || ['', ''];
   return `<div class="hrsed" data-hcopy="${esc(JSON.stringify(p.hours || {}))}" data-hcode="${c}">
       <div class="hrsrow"><select data-k="hshift" title="Shift">${['D', 'S', 'N'].map(x => `<option value="${x}" ${x === c ? 'selected' : ''}>${esc(shiftByCode(x)?.name)}</option>`).join('')}</select>
-        <label class="mini">Start time<input type="time" data-k="hstart" value="${cur[0]}"></label>
-        <label class="mini">End time<input type="time" data-k="hend" value="${cur[1]}"></label></div>
+        <label class="mini">Start time${tmIn('data-k="hstart"', cur[0])}</label>
+        <label class="mini">End time${tmIn('data-k="hend"', cur[1])}</label></div>
       <div class="hrsnote">${hoursSummary(p.hours)}</div></div>`;
 }
 const hoursSummary = h => { const set = Object.entries(h || {}).filter(([, v]) => parseHours(v));
   return set.length ? 'Personal hours: ' + set.map(([c, v]) => `${esc(shiftByCode(c)?.name)} ${esc(v.replace('-', '–'))}`).join(' · ') : ''; };
 function stashHours(box) {                 // put the visible start/end into the working copy
   const copy = JSON.parse(box.dataset.hcopy || '{}'), c = box.dataset.hcode;
-  const a = box.querySelector('[data-k=hstart]').value, b = box.querySelector('[data-k=hend]').value;
+  const a = tmv(box.querySelector('[data-k=hstart]')) || '', b = tmv(box.querySelector('[data-k=hend]')) || '';
   if (a && b) copy[c] = `${a}-${b}`; else delete copy[c];
   box.dataset.hcopy = JSON.stringify(copy); return copy;
 }
@@ -1768,6 +1825,7 @@ function renderAdmin() {
           ${levelOf(p) >= 3 ? '' : `<div class="trainrow"><label class="mini">Training<select data-k="training"><option value="no" ${p.trainee_until ? '' : 'selected'}>No</option><option value="yes" ${p.trainee_until ? 'selected' : ''}>Yes</option></select></label>
             <label class="mini" data-trainwrap ${p.trainee_until ? '' : 'hidden'}>Training through<input type="date" data-k="trainee_until" value="${esc(p.trainee_until || '')}" min="${todayStr()}"></label></div>`}</td>
       <td><input data-k="email" value="${esc(p.email)}" style="min-width:190px">
+          <input data-k="note" maxlength="60" placeholder="Note under name, e.g. Following Fewel · PP 12" value="${esc(p.note || '')}" style="margin-top:4px">
           <div style="display:flex;gap:6px;margin-top:4px"><input data-k="desk_phone" type="tel" placeholder="Desk" value="${esc(p.desk_phone || '')}" style="width:50%"><input data-k="cell_phone" type="tel" placeholder="Cell" value="${esc(p.cell_phone || '')}" style="width:50%"></div>
           <div style="display:flex;gap:8px;margin-top:4px;align-items:center"><select data-k="role" style="width:auto"><option ${p.role === 'user' ? 'selected' : ''}>user</option><option ${p.role === 'admin' ? 'selected' : ''}>admin</option></select>
           <label style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" data-k="active" ${p.active ? 'checked' : ''}>active</label></div></td>
@@ -1783,7 +1841,7 @@ function renderAdmin() {
   const hols = [...state.holidays].sort((a, b) => a.holiday_date.localeCompare(b.holiday_date))
     .map(h => `<tr><td>${DOW[dow(h.holiday_date)]} ${md(h.holiday_date)}/${h.holiday_date.slice(0, 4)}</td><td>${esc(h.name)}</td><td><button class="btn sm danger" data-delhol="${h.id}">Remove</button></td></tr>`).join('');
   const shiftRows = shifts.map(st => `<tr data-st="${st.code}"><td><span class="tag ${st.code}">${esc(st.name)}</span></td>
-    ${timed(st) ? `<td><input type="time" data-k="start_time" value="${t5(st.start_time)}"></td><td><input type="time" data-k="end_time" value="${t5(st.end_time)}"></td><td><button class="btn sm" data-savest="${st.code}">Save</button></td>`
+    ${timed(st) ? `<td>${tmIn('data-k="start_time"', st.start_time)}</td><td>${tmIn('data-k="end_time"', st.end_time)}</td><td><button class="btn sm" data-savest="${st.code}">Save</button></td>`
       : `<td colspan="3" class="muted">No fixed time — set each person's start time above</td>`}</tr>`).join('');
   const log = state.log.slice(0, 40).map(l => `<tr><td class="muted">${new Date(l.changed_at).toLocaleString()}</td><td>${esc(l.actor_email || 'system')}</td><td>${esc(describeLog(l))}</td></tr>`).join('');
   $app.innerHTML = `
@@ -1915,7 +1973,14 @@ async function pushOn() {
     const a = new Uint8Array(sub.options.applicationServerKey), b = b64ToBytes(key);
     if (a.length !== b.length || a.some((x, i) => x !== b[i])) { await sub.unsubscribe(); sub = null; }
   }
-  sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+  if (!sub) {
+    try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) }); }
+    catch (e) {
+      if (e?.name === 'AbortError' || /push service/i.test(e?.message || ''))
+        throw new Error("This computer or network is blocking notifications (common on City PCs and networks). Turn them on from your phone instead.");
+      throw e;
+    }
+  }
   await api.savePushSub(sub.toJSON(), deviceName());
 }
 async function pushOff(quiet) {
@@ -2014,6 +2079,15 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.close) { $modal.innerHTML = ''; return; }
   if (t.dataset.set) return applyEdit(t.dataset.set);
+  if (t.dataset.wpay) { state.wpay = state.wpay === t.dataset.wpay ? null : t.dataset.wpay;
+    document.querySelectorAll('[data-wpay]').forEach(b => b.classList.toggle('on', b.dataset.wpay === state.wpay));
+    const h = document.getElementById('payHint'); h.style.display = state.wpay ? '' : 'none'; h.querySelector('b').textContent = state.wpay || ''; return; }
+  if (t.dataset.wpick) { const c = t.dataset.wpick, w = state.wsel ||= [];
+    if (w.includes(c)) w.splice(w.indexOf(c), 1); else { w.push(c); if (w.length > 2) w.shift(); }
+    document.querySelectorAll('#wOpts [data-wpick]').forEach(b => b.classList.toggle('on', w.includes(b.dataset.wpick))); return; }
+  if (t.dataset.wsave) { const w = [...(state.wsel || [])].sort((x, y) => SHIFT_ORDER[x] - SHIFT_ORDER[y]);
+    if (!w.length) return toast('Pick a shift first.', true);
+    return applyEdit('W:' + w.join('+')); }
   if (t.dataset.custom) { document.getElementById('customRow').style.display = 'flex'; document.getElementById('customCode').focus(); return; }
   if (t.dataset.setcustom) { const c = document.getElementById('customCode').value.trim().toUpperCase(); if (c) applyEdit('L:' + c); return; }
   if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
@@ -2068,12 +2142,12 @@ document.addEventListener('click', async e => {
     const trow = document.querySelector(`tr[data-staff="${t.dataset.savestaff}"]`);
     if (trow.querySelector('[data-k=training]')?.value === 'yes' && !trow.querySelector('[data-k=trainee_until]').value) return toast('Pick the last day of training', true);
     const box = document.querySelector(`tr[data-staff="${t.dataset.savestaff}"] .hrsed`);
-    const a = box.querySelector('[data-k=hstart]').value, b = box.querySelector('[data-k=hend]').value;
+    const a = tmv(box.querySelector('[data-k=hstart]')) || '', b = tmv(box.querySelector('[data-k=hend]')) || '';
     if (!!a !== !!b) return toast('Enter both a start and an end time, or leave both blank', true);
     if (a && a === b) return toast('Start and end time can’t be the same', true);
     const row = document.querySelector(`tr[data-staff="${t.dataset.savestaff}"]`), v = k => row.querySelector(`[data-k=${k}]`);
     return run(() => api.saveStaff({ id: t.dataset.savestaff, short_name: v('short_name').value.trim(), grp: v('grp').value, level: +v('level').value, hours: readHours(row), trainee_until: v('training')?.value === 'yes' ? v('trainee_until').value : null,
-      email: v('email').value.trim().toLowerCase() || null, desk_phone: v('desk_phone').value.trim() || null, cell_phone: v('cell_phone').value.trim() || null, role: v('role').value, active: v('active').checked }), 'Saved');
+      email: v('email').value.trim().toLowerCase() || null, note: v('note')?.value.trim() || null, desk_phone: v('desk_phone').value.trim() || null, cell_phone: v('cell_phone').value.trim() || null, role: v('role').value, active: v('active').checked }), 'Saved');
   }
   if (t.dataset.saverot) {
     const row = document.querySelector(`tr[data-rot="${t.dataset.saverot}"]`);
@@ -2088,7 +2162,7 @@ document.addEventListener('click', async e => {
   }
   if (t.dataset.savest) {
     const row = document.querySelector(`tr[data-st="${t.dataset.savest}"]`);
-    return run(() => api.saveShiftType({ code: t.dataset.savest, start_time: row.querySelector('[data-k=start_time]').value, end_time: row.querySelector('[data-k=end_time]').value }), 'Shift hours saved');
+    return run(() => api.saveShiftType({ code: t.dataset.savest, start_time: tmv(row.querySelector('[data-k=start_time]')), end_time: tmv(row.querySelector('[data-k=end_time]')) }), 'Shift hours saved');
   }
   if (t.dataset.delhol) return run(() => api.deleteHoliday(t.dataset.delhol), 'Holiday removed');
   if (t.id === 'addHol') {
@@ -2114,13 +2188,13 @@ document.addEventListener('change', e => {
   if (s.dataset?.k === 'hshift') {
     const box = s.closest('.hrsed'), copy = stashHours(box), cur = parseHours(copy[s.value]) || ['', ''];
     box.dataset.hcode = s.value;
-    box.querySelector('[data-k=hstart]').value = cur[0]; box.querySelector('[data-k=hend]').value = cur[1];
+    box.querySelector('[data-k=hstart]').value = fmt12(cur[0]); box.querySelector('[data-k=hend]').value = fmt12(cur[1]);
     box.querySelector('.hrsnote').innerHTML = hoursSummary(copy);
     return;
   }
   if (s.dataset?.pi !== undefined) s.className = s.value;
   if (s.dataset?.f && state.draft) {
-    state.draft[s.dataset.f] = s.value;
+    state.draft[s.dataset.f] = s.classList.contains('tm') ? (toHHMM(s.value) || '') : s.value;
     if (s.dataset.f === 'start_date' && (!state.draft.end_date || state.draft.end_date < s.value)) state.draft.end_date = s.value;
     if (s.dataset.f === 'leave_code' || s.dataset.f === 'start_date') return render();
     const pv = document.getElementById('preview'); if (pv) pv.innerHTML = previewHtml();
