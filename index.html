@@ -247,6 +247,17 @@
   .chours{font-size:12px;color:#1D4F91;margin-top:2px}
   .btn.call small{font-size:10.5px;font-weight:700;opacity:.75;margin-right:2px}
   .mapbtn{font-size:12.5px}
+  .fachead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 2px} .fachead h2{margin:0}
+  .facwarn{font-size:12.5px;margin:0 0 12px}
+  .faccard .facttl{display:flex;align-items:flex-start;justify-content:space-between;gap:10px} .faccard h3{margin:0 0 8px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--navy)}
+  .facbody{white-space:pre-line;font-size:14.5px;line-height:1.5} .facbody a{color:var(--navy);font-weight:600}
+  .facphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
+  .facth{border:1px solid var(--line);border-radius:10px;background:#F1F5F9;padding:0;overflow:hidden;cursor:zoom-in;text-align:left;font:inherit}
+  .facth img{display:block;width:100%;height:120px;object-fit:cover;background:#E2E8F0}
+  .facth span{display:block;font-size:11.5px;color:var(--muted);padding:5px 7px;line-height:1.3}
+  .facupd{font-size:12px;margin-top:10px}
+  .facsheet{max-width:560px} .facsheet textarea{width:100%}
+  .facplist{list-style:none;padding:0;margin:0 0 8px} .facplist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
   .mapsheet{max-width:900px;width:calc(100vw - 24px)}
   .mapbox{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#F1F5F9}
   .mapbox img{display:block;width:100%;cursor:zoom-in}
@@ -310,10 +321,23 @@
   nav.subtabs{background:#fff;border-bottom:1px solid var(--line)}
   nav.subtabs .in{display:flex;gap:2px;max-width:1180px;margin:0 auto;padding:0 10px;overflow-x:auto;scrollbar-width:none}
   nav.subtabs button{background:none;border:0;color:var(--muted);font:600 13.5px Inter,system-ui;padding:10px 12px 8px;border-bottom:2.5px solid transparent;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px}
+  nav.subtabs a{color:var(--muted);font:600 13.5px Inter,system-ui;padding:10px 12px 8px;border-bottom:2.5px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:4px;text-decoration:none}
+  nav.subtabs a .ext{font-size:11px;opacity:.7}
   nav.subtabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
   nav.subtabs .badge{position:static;margin-left:2px}
   input.tm{min-width:96px} input.tm.bad{border-color:#D92D20;background:#FEF3F2}
   .tbd.note{color:#1D4F91;font-weight:600}
+  .sitrep-bar{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+  .sitrep-bar .btn{margin-left:auto;text-decoration:none}
+  .sitrep-frame{width:100%;height:calc(100vh - 230px);min-height:420px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .triproute{margin:14px 0;font-size:14px} .triproute .tline{border-left:2px dotted #9AA5B1;height:14px;margin:2px 0 2px 5px}
+  .triproute .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+  .triproute .dot.a{background:#1D4F91} .triproute .dot.b{background:#137a3a}
+  .refcard{max-width:640px} .refcard h3{text-transform:none;letter-spacing:0;color:var(--navy);font-size:18px}
+  .refhead{display:flex;gap:12px;align-items:center}
+  .reficon{width:44px;height:44px;border-radius:10px;background:#E3EEFB;color:#1D4F91;display:flex;align-items:center;justify-content:center}
+  .reficon svg{width:24px;height:24px}
+  .refbtn{display:inline-flex;text-decoration:none;font-size:15px;padding:10px 16px}
   .selfot{display:inline-block;font-size:10.5px;font-weight:700;color:#8A5A00;background:#FFF4DC;border:1px solid #F0C36B;border-radius:4px;padding:0 4px;margin-left:2px}
   .pat select.D{background:var(--D)} .pat select.S{background:var(--S)} .pat select.N{background:var(--N)}
   .sch td.pend{background-image:repeating-linear-gradient(135deg,rgba(232,150,0,.38) 0 4px,rgba(255,255,255,.0) 4px 8px)!important;outline:2px dashed #D08A00;outline-offset:-3px;color:#7A4D00;font-style:italic}
@@ -628,6 +652,18 @@ const DEMO_ORGS = [
   { id: 'o2', name: 'ABM – Employee Lots, Shuttle Service & Maintenance', category: 'Parking Services', contract_no: 'DA-5522', services: 'Shuttle service (labor): employee shuttles', lawa_contacts: 'Asgedom Asmelash, Elena Cortinas', routes: 'Lot East – Terminals 1 to TBIT\nLot West – Terminals 4 to 7\nLot South – all terminals', sort_order: 2, active: true },
   { id: 'o3', name: 'LAZ – LAX Transportation Shuttles', category: 'Parking Services', contract_no: 'DA-5504', services: 'Economy shuttle service, Airport Connector (CTA), Metro Connector, ADA (CTA)', lawa_contacts: 'Jason Harris', sort_order: 3, active: true },
 ];
+const DEMO_FAC = {
+  items: [
+    { id: 'f1', site: 'RCC', sort_order: 1, title: 'Bus bypass gate locks', updated_by: 'Becker', updated_at: '2026-11-30T23:40:00Z',
+      body: 'Information only — from Joseph Becker, 11/30/2026.\n\nThe RCC bus bypass gate locks have been corrected and the "daisy chain" system is back in effect.\n\n• Our lock: A50 key\n• SFJV lock combo (only if SFJV forgets to daisy chain): #### (demo)\n\nSFJV / Flatiron contact if needed: Juan Senteno · (555) 010-0100 (demo)' },
+    { id: 'f2', site: 'RCC', sort_order: 2, title: 'Driveway flood pump', updated_by: 'Becker', updated_at: '2026-11-30T23:40:00Z',
+      body: 'Information only — from Joseph Becker.\n\nIn heavy rain the driveway at the RCC bus yard tends to flood. There is a pump onsite that can be energized if needed.\n\n1. FIRST unroll the blue hose connected to the pump out toward the sidewalk.\n2. Turn the HAND / OFF / AUTO switch on the side of the control box (circled in the photo) to the right or the left. Either position turns the pump on.\n3. Turn the switch back to OFF when done.' },
+  ],
+  photos: [
+    { id: 'fp1', item_id: 'f2', sort_order: 1, caption: 'Pump control box by the bus-yard gate', image: 'facility/pump-site.jpg' },
+    { id: 'fp2', item_id: 'f2', sort_order: 2, caption: 'HAND / OFF / AUTO switch — right or left turns the pump on', image: 'facility/pump-switch.jpg' },
+  ],
+};
 const DEMO_MAPS = [
   { id: 'm1', org_id: 'o2', title: 'Lot West Route (Sep 2022)', image: 'maps/lot-west.jpg', sort_order: 1 },
   { id: 'm2', org_id: 'o2', title: 'Lot East Route (Sep 2022)', image: 'maps/lot-east.jpg', sort_order: 2 },
@@ -812,6 +848,17 @@ const demoApi = {
   async mapAdd(orgId, title, image) { this.db.contactMaps.push({ id: crypto.randomUUID(), org_id: orgId, title, image, sort_order: this.db.contactMaps.length + 1 }); this.save(); },
   async mapDelete(id) { this.db.contactMaps = this.db.contactMaps.filter(m => m.id !== id); this.save(); },
   async mapImage(id) { return this.db.contactMaps.find(m => m.id === id)?.image; },
+  async loadFacility() {
+    this.db.facItems ||= DEMO_FAC.items.map(x => ({ ...x })); this.db.facPhotos ||= DEMO_FAC.photos.map(x => ({ ...x }));
+    state.facItems = structuredClone(this.db.facItems); state.facPhotos = this.db.facPhotos.map(({ image, ...m }) => m); },
+  async facPhoto(id) { return this.db.facPhotos.find(x => x.id === id)?.image; },
+  async facSave(it) { if (!isAdmin()) throw new Error('Only admin logins can edit facility notes');
+    const stamp = { updated_by: state.me?.short_name || state.adminLabel || 'Admin', updated_at: new Date().toISOString() };
+    if (it.id) { Object.assign(this.db.facItems.find(x => x.id === it.id), it, stamp); this.save(); return it.id; }
+    const id = crypto.randomUUID(); this.db.facItems.push({ id, site: 'RCC', sort_order: this.db.facItems.length + 1, ...it, ...stamp }); this.save(); return id; },
+  async facDelete(id) { this.db.facItems = this.db.facItems.filter(x => x.id !== id); this.db.facPhotos = this.db.facPhotos.filter(x => x.item_id !== id); this.save(); },
+  async facPhotoAdd(itemId, caption, image) { this.db.facPhotos.push({ id: crypto.randomUUID(), item_id: itemId, caption, image, sort_order: this.db.facPhotos.filter(x => x.item_id === itemId).length + 1 }); this.save(); },
+  async facPhotoDelete(id) { this.db.facPhotos = this.db.facPhotos.filter(x => x.id !== id); this.save(); },
   async contactCancel(id) { const r = this.db.contactReqs.find(x => x.id === id && x.status === 'pending' && x.staff_id === state.me?.id);
     if (!r) throw new Error('Only your own pending requests can be cancelled'); Object.assign(r, { status: 'cancelled', decided_at: new Date().toISOString() }); this.save(); },
   // vehicles (demo)
@@ -995,6 +1042,17 @@ const supaApi = {
   async mapAdd(orgId, title, image) { this.ok(await this.sb.from('contact_maps').insert({ org_id: orgId, title, image, sort_order: (state.contactMaps?.length || 0) + 1 })); },
   async mapDelete(id) { this.ok(await this.sb.from('contact_maps').delete().eq('id', id)); },
   async mapImage(id) { const { data, error } = await this.sb.from('contact_maps').select('image').eq('id', id).single(); if (error) throw new Error(error.message); return data.image; },
+  async loadFacility() {
+    const [i, ph] = await Promise.all([this.sb.from('facility_items').select('*').order('sort_order'),
+      this.sb.from('facility_photos').select('id,item_id,caption,sort_order').order('sort_order')]);
+    state.facMissing = !!i.error; state.facItems = i.error ? [] : i.data; state.facPhotos = ph.error ? [] : ph.data; },
+  async facPhoto(id) { const { data, error } = await this.sb.from('facility_photos').select('image').eq('id', id).single(); if (error) throw new Error(error.message); return data.image; },
+  async facSave(it) { const { id, ...rest } = it;
+    if (id) { this.ok(await this.sb.from('facility_items').update(rest).eq('id', id)); return id; }
+    return this.ok(await this.sb.from('facility_items').insert({ site: 'RCC', ...rest, sort_order: (state.facItems?.length || 0) + 1 }).select('id').single()).id; },
+  async facDelete(id) { this.ok(await this.sb.from('facility_items').delete().eq('id', id)); },
+  async facPhotoAdd(itemId, caption, image) { this.ok(await this.sb.from('facility_photos').insert({ item_id: itemId, caption, image, sort_order: (state.facPhotos || []).filter(x => x.item_id === itemId).length + 1 })); },
+  async facPhotoDelete(id) { this.ok(await this.sb.from('facility_photos').delete().eq('id', id)); },
   async vehicleCheckout(id) { this.ok(await this.sb.rpc('vehicle_checkout', { p_vehicle: id })); },
   async vehicleReturn(id, loc, note) { this.ok(await this.sb.rpc('vehicle_return', { p_vehicle: id, p_location: loc, p_note: note || null })); },
   async vehicleNote(id, body, service, loc) { this.ok(await this.sb.rpc('vehicle_note', { p_vehicle: id, p_body: body || '', p_service: service ?? null, p_location: loc || null })); },
@@ -1050,6 +1108,8 @@ const shiftLine = (s, st) => { const std = shiftTime(s, st), mixed = crew(s, st.
   <div style="flex:1">${chipsFor(s, st)}${std ? `<div class="time">${mixed ? 'Standard ' : ''}${std}</div>` : ''}</div></div>`; };
 
 const ICON = {
+  facility: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6M9 11h.01M15 11h.01"/></svg>',
+  ref: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>',
   phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
   vehicles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2.2-5h11.3l3.5 5h1v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M3 12h17"/></svg>',
   schedule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>',
@@ -1077,6 +1137,8 @@ function navGroups() {
     { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ['vlog', 'Log'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
     { key: 'phone', label: 'Phone numbers', short: 'Phone', icon: 'phone', n: nRev, subs: [['contacts', 'Phone numbers'], ['cedit', 'Edit'],
         ...(isAdmin() ? [['creview', `Review${badge(nRev)}`]] : [])] },
+    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', showSubs: true, subs: REPORTS.map(r => [r.key, r.label]) },
+    { key: 'fac', label: 'Facility management', short: 'Facility', icon: 'facility', showSubs: true, subs: [['rcc', 'RCC']] },
     { key: 'chat', label: 'Chat', icon: 'chat', n: nChat, subs: [['chat', 'Chat']] },
     { key: 'acct', label: 'Account', icon: 'account', subs: [['account', 'Account']] },
   ];
@@ -1093,8 +1155,11 @@ function renderTabs() {
     return `<button data-tab="${x === cur ? x.subs[0][0] : go}" class="${x === cur ? 'on' : ''}">${ICON[x.icon]}<span>${l}${x.n ? `<span class="badge">${x.n}</span>` : ''}</span></button>`;
   }).join('');
   const st = document.getElementById('subtabs');
-  st.hidden = cur.subs.length < 2;
-  st.innerHTML = cur.subs.length < 2 ? '' : `<div class="in">${cur.subs.map(([k, l]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const showSubs = cur.subs.length > 1 || cur.showSubs;
+  st.hidden = !showSubs;
+  st.innerHTML = !showSubs ? '' : `<div class="in">${cur.subs.map(([k, l]) => { const lk = REPORTS.find(r => r.key === k && r.link);
+      return lk ? `<a href="${esc(lk.url)}" target="_blank" rel="noopener" title="Opens in ${lk.btn ? 'your browser' : 'Google Maps'}">${l} <span class="ext">↗</span></a>`
+                : `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}</button>`; }).join('')}</div>`;
   const name = state.me?.full_name || (isAdmin() ? state.adminLabel || 'Landside Admin' : '');
   document.getElementById('who').innerHTML = `<div class="uname">${esc(name)}<small>${esc(roleText())}</small></div>
     <div class="avatar" title="${esc(name)}">${esc(initials(name || '?'))}</div>
@@ -1571,6 +1636,52 @@ document.addEventListener('change', async e => {
   catch (err) { toast(err.message, true); }
 });
 
+// ---------- reference ------------------------------------------------
+const SITREP_URL = 'https://app.powerbi.com/groups/me/apps/8404e238-ed69-4fa3-aa73-bd67511436ad/reports/bbd957ac-4219-41bc-ba1a-fedfa6bbab14/b6e76385e07781805a5a';
+// Power BI "secure embed": shows the report inside the app. Each person still signs in with
+// their own LAWA Microsoft account, and only people with access to the report can see it.
+// Power BI reports shown under Reference. Add one line per report:
+//   key (sub-tab id), label, url = the address bar link from Power BI.
+const REPORTS = [
+  { key: 'sitrep', label: 'Landside SITREP', url: SITREP_URL },
+  { key: 'trip', label: 'Upper Level Trip Time', link: true, note: 'Google Maps · live drive time with traffic',
+    from: '10260 S Sepulveda Blvd (Upper Level entrance)', to: '802 World Way',
+    url: 'https://www.google.com/maps/dir/?api=1&origin=33.9435311,-118.39571&destination=33.943433,-118.3979425&waypoints=33.943805,-118.4081935&travelmode=driving' },
+  { key: 'parkmap', label: 'Parking Status Map', link: true, btn: 'Open Parking Status Map', note: 'flylax.com · live parking status',
+    tip: 'flylax.com does not allow its map to be shown inside other apps, so it opens in your browser.',
+    url: 'https://stmaps.flylax.com/parking-status?lat=33.9455754&long=-118.3970853&zoom=15' },
+];
+const pbiEmbed = url => { const m = url.match(/apps\/([^/]+)\/reports\/([^/?]+)(?:\/([^/?]+))?/);
+  return m ? `https://app.powerbi.com/reportEmbed?reportId=${m[2]}&appId=${m[1]}${m[3] ? '&pageName=' + m[3] : ''}&autoAuth=true` : url; };
+function renderReport() {
+  const r = REPORTS.find(x => x.key === state.tab) || REPORTS[0], open = r.web ? r.url : r.url.split('?')[0];
+  if (r.link) {     // a site that can't be shown inside the app: open it directly
+    $app.innerHTML = `<div class="card refcard">
+        <div class="refhead"><div class="reficon">${ICON.vehicles}</div>
+          <div><h3 style="margin:0">${esc(r.label)}</h3><div class="muted">${esc(r.note || '')}</div></div></div>
+        ${r.from ? `<div class="triproute"><div><span class="dot a"></span>${esc(r.from)}</div><div class="tline"></div><div><span class="dot b"></span>${esc(r.to)}</div></div>` : ''}
+        <a class="btn primary refbtn" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.btn || 'Check trip time in Google Maps')} ↗</a>
+        <p class="muted" style="font-size:12.5px;margin:12px 0 0">${esc(r.tip || 'Opens the Google Maps app on phones. The time shown includes current traffic.')}</p>
+      </div>`;
+    return;
+  }
+  if (r.web) {      // an ordinary web page (not Power BI): show it as-is, with a new-tab backup
+    $app.innerHTML = `<div class="sitrep">
+        <div class="sitrep-bar"><b>${esc(r.label)}</b>${r.note ? `<span class="muted">${esc(r.note)}</span>` : ''}
+          <a class="btn sm" href="${esc(open)}" target="_blank" rel="noopener">Open in new tab ↗</a></div>
+        <iframe class="sitrep-frame" src="${esc(r.url)}" title="${esc(r.label)}" allow="geolocation; fullscreen"></iframe>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">If it stays blank, use <b>Open in new tab</b>.</p>
+      </div>`;
+    return;
+  }
+  $app.innerHTML = `<div class="sitrep">
+      <div class="sitrep-bar"><b>${esc(r.label)}</b><span class="muted">Power BI · sign in with your LAWA Microsoft account if asked</span>
+        <a class="btn sm" href="${esc(open)}" target="_blank" rel="noopener">Open in Power BI ↗</a></div>
+      <iframe class="sitrep-frame" src="${esc(pbiEmbed(r.url))}" title="${esc(r.label)}" allowfullscreen></iframe>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Blank or stuck on sign-in? Use <b>Open in Power BI</b>. If it says you don't have access, ask the report owner to add you.</p>
+    </div>`;
+}
+
 // ---------- phone numbers --------------------------------------------
 const CFIELDS = ['category', 'org', 'name', 'role', 'phone', 'phone2', 'email', 'hours', 'address', 'notes'];
 const CLABEL = { category: 'Section', org: 'Organization', name: 'Name', role: 'Title / role', phone: 'Office phone', phone2: 'Cell', email: 'Email', hours: 'Days / hours', address: 'Address', notes: 'Notes' };
@@ -1638,6 +1749,49 @@ async function openMap(id) {
     box.querySelector('img').onclick = ev => { const on = box.classList.toggle('zoom');
       if (on) { const r = ev.target.getBoundingClientRect(); requestAnimationFrame(() => { box.scrollLeft = (ev.clientX - r.left) * 2.5 - box.clientWidth / 2; box.scrollTop = (ev.clientY - r.top) * 2.5 - box.clientHeight / 2; }); } };
   } catch (e) { toast(e.message, true); }
+}
+// ---------- Facility management ---------------------------------------
+const facImg = {};   // photo cache so the 1-minute refresh doesn't re-download pictures
+const facBody = t => esc(t).replace(/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g, (m, a, b, c) => `<a href="tel:${a}${b}${c}">${m}</a>`);
+function renderRCC() {
+  if (!state.facItems) { $app.innerHTML = '<p class="muted">Loading…</p>';
+    api.loadFacility().then(() => { if (state.tab === 'rcc') render(); }).catch(e => toast(e.message, true)); return; }
+  const adm = isAdmin(), items = state.facItems.filter(i => i.site === 'RCC').sort((a, b) => a.sort_order - b.sort_order);
+  const when = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`; };
+  const card = it => { const ph = (state.facPhotos || []).filter(x => x.item_id === it.id).sort((a, b) => a.sort_order - b.sort_order);
+    return `<div class="card faccard"><div class="facttl"><h3>${esc(it.title)}</h3>${adm ? `<button class="btn sm" data-facedit="${it.id}">Edit</button>` : ''}</div>
+      <div class="facbody">${facBody(it.body)}</div>
+      ${ph.length ? `<div class="facphotos">${ph.map(x => `<button class="facth" data-facph="${x.id}"><img data-fid="${x.id}" alt="${esc(x.caption || '')}"><span>${esc(x.caption || '')}</span></button>`).join('')}</div>` : ''}
+      <div class="muted facupd">Updated ${when(it.updated_at)}${it.updated_by ? ` · ${esc(it.updated_by)}` : ''}</div></div>`; };
+  $app.innerHTML = `<div class="fachead"><h2>RCC</h2>${adm ? '<button class="btn primary sm" data-facedit="">+ Add note</button>' : ''}</div>
+    <p class="muted facwarn">Internal use only. Lock combinations and contacts stay inside the group.</p>
+    ${state.facMissing ? '<div class="card"><p class="muted" style="margin:0">Facility notes are not set up yet. An admin needs to run the facility SQL step in Supabase.</p></div>' : ''}
+    ${items.length ? items.map(card).join('') : state.facMissing ? '' : '<p class="muted">No notes yet.</p>'}`;
+  $app.querySelectorAll('img[data-fid]').forEach(async im => { const id = im.dataset.fid;
+    try { im.src = facImg[id] ||= await api.facPhoto(id); } catch {} });
+}
+async function openFacPhoto(id) {
+  const x = (state.facPhotos || []).find(p => p.id === id);
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet mapsheet"><h3>${esc(x?.caption || 'Photo')}</h3><div class="mapbox"><p class="muted">Loading…</p></div>
+    <p class="muted" style="font-size:12px;margin:6px 0">Tap the photo to zoom in or out.</p>
+    <div style="display:flex;justify-content:flex-end"><button class="btn" data-close="1">Close</button></div></div></div>`;
+  try { const src = facImg[id] ||= await api.facPhoto(id); const box = $modal.querySelector('.mapbox'); if (!box) return;
+    box.innerHTML = `<img src="${esc(src)}" alt="">`;
+    box.querySelector('img').onclick = ev => { const on = box.classList.toggle('zoom');
+      if (on) { const r = ev.target.getBoundingClientRect(); requestAnimationFrame(() => { box.scrollLeft = (ev.clientX - r.left) * 2.5 - box.clientWidth / 2; box.scrollTop = (ev.clientY - r.top) * 2.5 - box.clientHeight / 2; }); } };
+  } catch (e) { toast(e.message, true); }
+}
+function openFacEdit(id) {
+  const it = id ? state.facItems.find(x => x.id === id) : null, ph = id ? (state.facPhotos || []).filter(x => x.item_id === id).sort((a, b) => a.sort_order - b.sort_order) : [];
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet facsheet"><h3>${it ? 'Edit note' : 'Add RCC note'}</h3>
+    <div class="f"><label>Title</label><input id="facT" maxlength="120" value="${esc(it?.title || '')}" placeholder="e.g. Bus bypass gate locks"></div>
+    <div class="f"><label>Details</label><textarea id="facB" rows="9" maxlength="4000" placeholder="What the group needs to know. Phone numbers become tap-to-call.">${esc(it?.body || '')}</textarea></div>
+    ${it ? `<div class="f"><label>Photos</label>${ph.length ? `<ul class="facplist">${ph.map(x => `<li><span>${esc(x.caption || 'Photo')}</span><button class="btn sm danger" data-facphdel="${x.id}">Remove</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No photos yet.</p>'}
+      <div class="mapadd"><input id="facPhCap" maxlength="120" placeholder="Photo caption (optional)"><label class="btn">Add photo<input type="file" accept="image/*" id="facPhFile" hidden></label></div></div>`
+      : '<p class="muted">Save the note first, then you can add photos.</p>'}
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px">${it ? `<button class="btn danger" data-facdel="${it.id}">Delete note</button>` : ''}<span style="flex:1"></span>
+      <button class="btn" data-close="1">Cancel</button><button class="btn primary" data-facsave="${it?.id || ''}">Save</button></div>
+  </div></div>`;
 }
 function renderCEdit() {
   const f = state.cform ||= { kind: 'add', id: '' }, adm = isAdmin();
@@ -1717,6 +1871,13 @@ function shrinkMap(file) {         // maps keep more detail than vehicle photos
 }
 document.addEventListener('change', async e => {
   if (e.target.id === 'orgPick') { state.orgSel = e.target.value; return renderCEdit(); }
+  if (e.target.id === 'facPhFile' && e.target.files?.[0]) {
+    const item = document.querySelector('[data-facsave]')?.dataset.facsave, cap = document.getElementById('facPhCap').value.trim();
+    try { const img = await shrinkMap(e.target.files[0]);
+      if (await run(async () => { await api.facPhotoAdd(item, cap || null, img); await api.loadFacility(); }, 'Photo added')) openFacEdit(item); }
+    catch (err) { toast(err.message, true); }
+    return;
+  }
   if (e.target.id === 'mapFile' && e.target.files?.[0]) {
     const title = document.getElementById('mapTitle').value.trim(); if (!title) { e.target.value = ''; return toast('Give the map a title first.', true); }
     try { const img = await shrinkMap(e.target.files[0]); await run(() => api.mapAdd(state.orgSel ?? state.contactOrgs[0]?.id, title, img), 'Map added'); await api.loadContacts(); renderCEdit(); }
@@ -2019,7 +2180,7 @@ function render() {
   $auth.hidden = true; $auth.innerHTML = ''; $shell.hidden = false;
   document.getElementById('appfoot').innerHTML = DISCLAIMER;
   renderTabs();
-  ({ schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
+  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
 }
 async function refresh() {
   try { await api.load(); if (state.tab === 'admin') await api.loadLog(); } catch (e) { toast(e.message, true); }
@@ -2030,6 +2191,19 @@ async function refresh() {
 document.addEventListener('click', async e => {
   if (e.target.id === 'signOutLink') { e.preventDefault(); return run(() => api.signOut(), 'Signed out'); }
   if (e.target.dataset?.close && e.target === e.target.closest('[data-close]')) { $modal.innerHTML = ''; return; }
+  { const b = e.target.closest('[data-facph],[data-facedit],[data-facsave],[data-facdel],[data-facphdel]');
+    if (b) { const d = b.dataset;
+      if (d.facph) return openFacPhoto(d.facph);
+      if (d.facedit !== undefined) return openFacEdit(d.facedit);
+      if (d.facsave !== undefined) { const title = document.getElementById('facT').value.trim(), body = document.getElementById('facB').value.trim();
+        if (!title) return toast('Give the note a title.', true);
+        let nid; const ok = await run(async () => { nid = await api.facSave({ ...(d.facsave ? { id: d.facsave } : {}), title, body }); await api.loadFacility(); }, 'Saved');
+        if (ok) { if (d.facsave) $modal.innerHTML = ''; else openFacEdit(nid); } return; }
+      if (d.facdel) { if (!confirm('Delete this note and its photos? This cannot be undone.')) return;
+        $modal.innerHTML = ''; return run(async () => { await api.facDelete(d.facdel); await api.loadFacility(); }, 'Note deleted'); }
+      if (d.facphdel) { if (!confirm('Remove this photo?')) return; const item = (state.facPhotos || []).find(x => x.id === d.facphdel)?.item_id;
+        if (await run(async () => { await api.facPhotoDelete(d.facphdel); delete facImg[d.facphdel]; await api.loadFacility(); }, 'Photo removed')) openFacEdit(item); return; }
+    } }
   { const b = e.target.closest('[data-map],[data-mapdel],[data-orgsave]');
     if (b) { const d = b.dataset;
       if (d.map) return openMap(d.map);
@@ -2090,7 +2264,7 @@ document.addEventListener('click', async e => {
     return applyEdit('W:' + w.join('+')); }
   if (t.dataset.custom) { document.getElementById('customRow').style.display = 'flex'; document.getElementById('customCode').focus(); return; }
   if (t.dataset.setcustom) { const c = document.getElementById('customCode').value.trim().toUpperCase(); if (c) applyEdit('L:' + c); return; }
-  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
+  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'rcc') { try { await api.loadFacility(); } catch {} } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
   if (t.dataset.kind) { state.draft.kind = t.dataset.kind; return render(); }
   if (t.id === 'resetReq') { state.draft = newDraft(); return render(); }
   if (t.id === 'sendReq') {
