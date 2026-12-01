@@ -247,6 +247,12 @@
   .chours{font-size:12px;color:#1D4F91;margin-top:2px}
   .btn.call small{font-size:10.5px;font-weight:700;opacity:.75;margin-right:2px}
   .mapbtn{font-size:12.5px}
+  .otdisc{font-size:12.5px;background:#FFFBEA;border:1px solid #F0D98A;color:#6B4E00;border-radius:8px;padding:8px 10px;margin:8px 0 10px}
+  .otcard{padding:4px 0;overflow:hidden} .ottable{width:100%} .ottable td,.ottable th{padding:8px 12px;vertical-align:middle}
+  .ottable .rk{font-weight:800;color:var(--navy);width:28px} .ottable .num{text-align:right;white-space:nowrap}
+  .ottable tr.me td{background:#EEF4FF} .ottable td .muted{font-size:12px}
+  .otbar{display:inline-block;width:70px;height:6px;background:#EEF2F6;border-radius:3px;margin-right:8px;vertical-align:middle;overflow:hidden} .otbar span{display:block;height:100%;background:#1D4F91;border-radius:3px}
+  @media (max-width:520px){ .ottable .hide-s{display:none} .otbar{width:44px} }
   .searchsheet{max-width:560px} .searchsheet #gq{width:100%;font-size:16px;padding:10px 12px}
   .gres{max-height:60vh;overflow:auto;margin-top:8px} .gh{margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
   .gitem{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 6px;cursor:pointer;font:inherit;color:inherit}
@@ -674,6 +680,7 @@ const DEMO_ORGS = [
   { id: 'o2', name: 'ABM – Employee Lots, Shuttle Service & Maintenance', category: 'Parking Services', contract_no: 'DA-5522', services: 'Shuttle service (labor): employee shuttles', lawa_contacts: 'Asgedom Asmelash, Elena Cortinas', routes: 'Lot East – Terminals 1 to TBIT\nLot West – Terminals 4 to 7\nLot South – all terminals', sort_order: 2, active: true },
   { id: 'o3', name: 'LAZ – LAX Transportation Shuttles', category: 'Parking Services', contract_no: 'DA-5504', services: 'Economy shuttle service, Airport Connector (CTA), Metro Connector, ADA (CTA)', lawa_contacts: 'Jason Harris', sort_order: 3, active: true },
 ];
+const DEMO_OTR = { report: { id: 'r1', as_of: '2026-11-22', file_name: 'OT_Fiscal_Year_Report.xlsx', uploaded_by: 'J. Chang', created_at: '2026-12-01T20:30:00Z' }, rows: [{"email": "cbethurum@lawa.org", "name": "Christopher Bethurum", "position": "ASO II", "hours": 0, "dept_rank": 5}, {"email": "jbecker@lawa.org", "name": "Joseph Becker", "position": "ASO II", "hours": 0, "dept_rank": 7}, {"email": "bmorita@lawa.org", "name": "Brandon Morita", "position": "ASO II", "hours": 0, "dept_rank": 10}, {"email": "atorres4@lawa.org", "name": "Alvaro Torres", "position": "ASO II", "hours": 0, "dept_rank": 11}, {"email": "fgomez@lawa.org", "name": "Fermin Gomez", "position": "ASO III", "hours": 0, "dept_rank": 15}, {"email": "jfewel@lawa.org", "name": "John Fewel", "position": "ASO III", "hours": 0, "dept_rank": 22}, {"email": "sniupulusu@lawa.org", "name": "Steve Niupulusu", "position": "ASO II", "hours": 8.0, "dept_rank": 35}, {"email": "bchai@lawa.org", "name": "Benjamin Chai", "position": "CHIEF II", "hours": 9.0, "dept_rank": 40}, {"email": "swallwork@lawa.org", "name": "Simon Wallwork", "position": "ASO III", "hours": 45.0, "dept_rank": 55}, {"email": "epark@lawa.org", "name": "Edward Park", "position": "ASO I", "hours": 243.5, "dept_rank": 91}, {"email": "jchang@lawa.org", "name": "Jeong Chang", "position": "ASO II", "hours": 306.0, "dept_rank": 98}] };
 const DEMO_ADV = [
   { id: 'a1', title: 'Directional closure — Westbound 98th St between Vicksburg Ave and Sepulveda Blvd', category: 'Road closure',
     when_text: 'Friday, December 4, 2026 at 10PM through January 2028', show_until: '2028-01-31', note: 'ATMP Roadway Improvements Project · new bridge structure. EB 98th St stays open with one lane.',
@@ -739,6 +746,9 @@ const demoApi = {
     this.db.vehicles ||= DEMO_VEHICLES.map(v => ({ ...v })); this.db.vtrips ||= []; this.db.vnotes ||= [];
     if (!this.db.contactOrgs) { this.db.contacts = DEMO_CONTACTS.map(c => ({ ...c })); this.db.contactOrgs = DEMO_ORGS.map(o => ({ ...o })); this.db.contactMaps = DEMO_MAPS.map(m => ({ ...m })); }
     this.db.contactReqs ||= [];
+    if (!this.db.graveOT1) { for (const d of ['2026-12-18','2026-12-19','2026-12-20','2026-12-25','2026-12-26','2026-12-27','2027-01-01','2027-01-02','2027-01-03'])
+        if (!this.db.otPosts.some(x => x.work_date === d && x.shift_code === 'N' && x.status === 'open')) this.db.otPosts.push({ id: crypto.randomUUID(), work_date: d, shift_code: 'N', slots: 1, status: 'open', created_by_name: 'Gomez', created_at: '2026-12-01T13:40:00Z' });
+      this.db.graveOT1 = true; this.save(); }
     if (!this.db.contacts.some(c => c.id === 'c0')) this.db.contacts.unshift({ ...DEMO_CONTACTS[0] });
     try { this.who = localStorage.getItem('landside-demo-user-v11'); } catch {}
     state.loggedIn = true;
@@ -877,8 +887,14 @@ const demoApi = {
   async mapAdd(orgId, title, image) { this.db.contactMaps.push({ id: crypto.randomUUID(), org_id: orgId, title, image, sort_order: this.db.contactMaps.length + 1 }); this.save(); },
   async mapDelete(id) { this.db.contactMaps = this.db.contactMaps.filter(m => m.id !== id); this.save(); },
   async mapImage(id) { return this.db.contactMaps.find(m => m.id === id)?.image; },
-  async exportTable(table, key) { const src = key === 'log' ? state.log : key === 'adv' ? this.db.adv : this.db[key];
+  async exportTable(table, key) { const src = key === 'log' ? state.log : key === 'adv' ? this.db.adv : key.startsWith('otr.') ? this.db.otr?.[key.slice(4)] : this.db[key];
     return structuredClone(src || []); },
+  async loadOTRank() { if (!this.db.otr) { this.db.otr = { reports: [{ ...DEMO_OTR.report }], rows: DEMO_OTR.rows.map(r => ({ ...r, report_id: 'r1' })) }; this.save(); }
+    state.otReports = [...this.db.otr.reports].sort((a, b) => b.created_at.localeCompare(a.created_at)); state.otRows = structuredClone(this.db.otr.rows); },
+  async otRankUpload(asOf, file, rows) { if (!isAdmin()) throw new Error('Only admin logins can upload the OT report');
+    const id = crypto.randomUUID(); this.db.otr.reports.push({ id, as_of: asOf, file_name: file, uploaded_by: state.me?.short_name || state.adminLabel || 'Admin', created_at: new Date().toISOString() });
+    this.db.otr.rows.push(...rows.map(r => ({ ...r, report_id: id }))); this.save(); },
+  async otRankDelete(id) { this.db.otr.reports = this.db.otr.reports.filter(r => r.id !== id); this.db.otr.rows = this.db.otr.rows.filter(r => r.report_id !== id); this.save(); },
   async loadAdvisories() { this.db.adv ||= DEMO_ADV.map(x => ({ ...x }));
     state.adv = this.db.adv.map(({ file, thumb, ...m }) => m); },
   async advThumb(id) { return this.db.adv.find(x => x.id === id)?.thumb; },
@@ -1086,6 +1102,12 @@ const supaApi = {
   async exportTable(table, key, cols) { const all = [];
     for (let from = 0; ; from += 1000) { const r = await this.sb.from(table).select(cols || '*').range(from, from + 999);
       if (r.error) throw new Error(r.error.message); all.push(...r.data); if (r.data.length < 1000) return all; } },
+  async loadOTRank() {
+    const [r, w] = await Promise.all([this.sb.from('ot_rank_reports').select('*').order('created_at', { ascending: false }).limit(30),
+      this.sb.from('ot_rank_rows').select('report_id,email,name,position,hours,dept_rank').limit(2000)]);
+    state.otMissing = !!r.error; state.otReports = r.error ? [] : r.data; state.otRows = w.error ? [] : w.data; },
+  async otRankUpload(asOf, file, rows) { this.ok(await this.sb.rpc('ot_rank_upload', { p_as_of: asOf, p_file: file, p_rows: rows })); },
+  async otRankDelete(id) { this.ok(await this.sb.from('ot_rank_reports').delete().eq('id', id)); },
   async loadAdvisories() {
     const r = await this.sb.from('advisories').select('id,title,category,when_text,show_until,note,file_name,file_type,created_by,created_at,updated_at').order('created_at', { ascending: false }).limit(300);
     state.advMissing = !!r.error; state.adv = r.error ? [] : r.data; },
@@ -1185,6 +1207,7 @@ function navGroups() {
   const g = [
     { key: 'sched', label: 'Schedule', icon: 'schedule', n: nAppr, subs: [['schedule', 'Schedule'],
         ...(state.me ? [['requests', 'My requests']] : []),
+        ['otrank', 'OT ranking'],
         ...(isApprover() ? [['approvals', `Time approval${badge(nAppr)}`]] : []),
         ['log', 'Log'], ...(isAdmin() ? [['admin', 'Admin']] : [])] },
     { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ['vlog', 'Log'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
@@ -1812,6 +1835,7 @@ const EXPORT_SETS = [
   ['Vehicle notes', 'vehicle_notes', 'vnotes'], ['Phone numbers', 'contacts', 'contacts'], ['Phone orgs', 'contact_orgs', 'contactOrgs'],
   ['Phone edit requests', 'contact_requests', 'contactReqs'], ['RCC facility', 'facility_items', 'facItems'],
   ['Advisories', 'advisories', 'adv', 'id,title,category,when_text,show_until,note,file_name,created_by,created_at,updated_at'],
+  ['OT ranking reports', 'ot_rank_reports', 'otr.reports'], ['OT ranking rows', 'ot_rank_rows', 'otr.rows'],
 ];
 const BIG_COLS = /^(photo|image|thumb|file|encrypted_password)$/;
 function xlsxBlob(sheets) {
@@ -1861,6 +1885,75 @@ async function exportAll(btn) {
     toast('Backup downloaded'); if (state.tab === 'admin') renderAdmin();
   } catch (e) { toast(e.message, true); }
   finally { btn.disabled = false; btn.textContent = label; }
+}
+
+// ---------- OT ranking (from the department OT Fiscal Year Report) -------
+async function readXlsx(file) {   // first sheet → array of rows (strings/numbers); no library needed
+  const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
+  let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('That is not an Excel (.xlsx) file');
+  const n = dv.getUint16(e + 10, true); let o = dv.getUint32(e + 16, true); const ents = {};
+  for (let i = 0; i < n; i++) { const method = dv.getUint16(o + 10, true), csize = dv.getUint32(o + 20, true), nl = dv.getUint16(o + 28, true), xl = dv.getUint16(o + 30, true), cl = dv.getUint16(o + 32, true), lo = dv.getUint32(o + 42, true);
+    ents[new TextDecoder().decode(buf.subarray(o + 46, o + 46 + nl))] = { method, csize, lo }; o += 46 + nl + xl + cl; }
+  const get = async name => { const f = ents[name]; if (!f) return null;
+    const st = f.lo + 30 + dv.getUint16(f.lo + 26, true) + dv.getUint16(f.lo + 28, true), raw = buf.subarray(st, st + f.csize);
+    const out = f.method === 0 ? raw : new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    return new DOMParser().parseFromString(new TextDecoder().decode(out), 'application/xml'); };
+  const ssx = await get('xl/sharedStrings.xml'), ss = ssx ? [...ssx.getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  const sheetName = Object.keys(ents).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)))[0];
+  const sx = sheetName && await get(sheetName); if (!sx) throw new Error('No sheet found in that file');
+  const colIx = ref => { let c = 0; for (const ch of ref.replace(/\d+/g, '')) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
+  return [...sx.getElementsByTagName('row')].map(r => { const row = [];
+    for (const c of r.getElementsByTagName('c')) { const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0]?.textContent;
+      row[colIx(c.getAttribute('r') || 'A')] = t === 's' ? ss[+v] : t === 'inlineStr' ? [...c.getElementsByTagName('t')].map(x => x.textContent).join('') : t === 'str' || t === 'b' ? v : v === undefined ? '' : isNaN(+v) ? v : +v; }
+    return row; });
+}
+function otParse(rows) {        // find the columns by their headings, keep only Landside staff (by email)
+  const hi = rows.findIndex(r => r.some(c => /email/i.test(String(c ?? ''))) && r.some(c => /ot log|aggregate|ot hours/i.test(String(c ?? ''))));
+  if (hi < 0) throw new Error('Could not find the "Employee - Email" and "OT Log (Aggregate)" columns');
+  const h = rows[hi].map(c => String(c ?? '').toLowerCase()), col = re => h.findIndex(x => re.test(x));
+  const cE = col(/email/), cH = col(/ot log|aggregate|ot hours/), cR = col(/ranking|rank/), cP = col(/position|title/), cN = col(/display name/) >= 0 ? col(/display name/) : col(/name/), cD = col(/prior to|as of|date/);
+  const mine = new Map(state.staff.filter(p => p.active !== false && p.email).map(p => [p.email.toLowerCase(), p]));
+  const out = [], seen = new Set(); let asOf = '';
+  for (const r of rows.slice(hi + 1)) { const em = String(r[cE] ?? '').trim().toLowerCase(); if (!em) continue;
+    if (!asOf && cD >= 0 && r[cD] !== undefined && r[cD] !== '') { const d = r[cD]; asOf = typeof d === 'number' ? new Date(Date.UTC(1899, 11, 30) + d * 864e5).toISOString().slice(0, 10) : String(d).slice(0, 10); }
+    if (!mine.has(em) || seen.has(em)) continue; seen.add(em);
+    const hrs = r[cH] === '' || r[cH] === undefined ? 0 : +r[cH];
+    out.push({ email: em, name: String(r[cN] ?? mine.get(em).full_name), position: cP >= 0 ? String(r[cP] ?? '') : '', hours: isNaN(hrs) ? 0 : hrs, dept_rank: cR >= 0 && r[cR] !== '' ? +r[cR] : null }); }
+  const missing = [...mine.values()].filter(p => !seen.has(p.email.toLowerCase()));
+  return { rows: out, asOf: /^\d{4}-\d\d-\d\d$/.test(asOf) ? asOf : '', missing };
+}
+const otRanked = rows => [...rows].sort((a, b) => a.hours - b.hours || (a.dept_rank ?? 9999) - (b.dept_rank ?? 9999) || a.name.localeCompare(b.name));
+function renderOTRank() {
+  if (!state.otReports) { $app.innerHTML = '<p class="muted">Loading…</p>'; api.loadOTRank().then(() => { if (state.tab === 'otrank') render(); }).catch(e => toast(e.message, true)); return; }
+  const adm = isAdmin(), reps = state.otReports, sel = reps.find(r => r.id === state.otSel) || reps[0];
+  const fmtH = h => (Math.round(h * 10) / 10).toLocaleString(undefined, { minimumFractionDigits: h % 1 ? 1 : 0 });
+  const meEmail = (state.me?.email || '').toLowerCase();
+  const nameOf = r => state.staff.find(p => (p.email || '').toLowerCase() === r.email)?.full_name || r.name;
+  const rows = sel ? otRanked(state.otRows.filter(r => r.report_id === sel.id)) : [];
+  const maxH = Math.max(1, ...rows.map(r => r.hours));
+  $app.innerHTML = `<div class="fachead"><div><h2>OT ranking</h2><div class="muted" style="font-size:13px">Landside staff, fewest OT hours first${sel?.as_of ? ` · hours pulled from Veoci as of ${md(sel.as_of)}/${sel.as_of.slice(2, 4)}` : ''}</div></div>
+      ${adm ? '<label class="btn primary sm">Upload new report<input type="file" id="otFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>' : ''}</div>
+    ${state.otMissing ? '<div class="card"><p class="muted" style="margin:0">OT ranking is not set up yet. An admin needs to run the OT ranking SQL step in Supabase.</p></div>' : ''}
+    ${reps.length > 1 ? `<div class="f" style="max-width:340px"><label>Report</label><select id="otPick">${reps.map(r => `<option value="${r.id}"${r.id === sel.id ? ' selected' : ''}>${r.as_of ? `Veoci hours as of ${md(r.as_of)}/${r.as_of.slice(2, 4)}` : esc(r.file_name || 'Report')} · uploaded ${new Date(r.created_at).toLocaleDateString()}</option>`).join('')}</select></div>` : ''}
+    ${rows.length ? `<div class="otdisc"><b>Hours are pulled from Veoci${sel.as_of ? ` as of ${md(sel.as_of)}/${sel.as_of.slice(2, 4)}` : ''} and may not reflect actual OT hours worked or paid.</b> Workday is the official record.</div><div class="card otcard"><table class="t ottable"><thead><tr><th>#</th><th>Name</th><th class="num">OT hours (FY)</th><th class="num hide-s">Dept. rank</th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr class="${r.email === meEmail ? 'me' : ''}"><td class="rk">${i + 1}</td><td><b>${esc(nameOf(r))}</b><div class="muted">${esc(r.position || '')}</div></td>
+        <td class="num"><div class="otbar"><span style="width:${Math.round(r.hours / maxH * 100)}%"></span></div>${fmtH(r.hours)}</td><td class="num hide-s muted">${r.dept_rank ?? ''}</td></tr>`).join('')}</tbody></table></div>
+      ${adm ? `<button class="btn sm danger" style="margin-top:10px" data-otdel="${sel.id}">Remove this report</button>` : ''}`
+      : state.otMissing ? '' : `<p class="muted">No OT report yet.${adm ? ' Use “Upload new report” with the department OT Fiscal Year Report (.xlsx).' : ''}</p>`}`;
+}
+async function otUpload(f) {
+  try { const { rows, asOf, missing } = otParse(await readXlsx(f));
+    if (!rows.length) return toast('No Landside staff found in that file.', true);
+    const ranked = otRanked(rows);
+    $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet facsheet"><h3>Upload OT report</h3>
+      <p class="muted" style="margin:0 0 8px">${esc(f.name)} · ${rows.length} Landside staff found${asOf ? ` · Veoci hours as of ${md(asOf)}/${asOf.slice(2, 4)}` : ''}. Only these rows are saved.</p>
+      <div class="f"><label>Hours pulled from Veoci as of</label><input type="date" id="otAsOf" value="${asOf}"></div>
+      <div class="scroll" style="max-height:40vh"><table class="t"><tbody>${ranked.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td class="num">${r.hours}</td></tr>`).join('')}</tbody></table></div>
+      ${missing.length ? `<p class="muted" style="font-size:12.5px">Not in the report: ${missing.map(p => esc(p.short_name)).join(', ')}.</p>` : ''}
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" data-close="1">Cancel</button><button class="btn primary" id="otSave">Save ranking</button></div></div></div>`;
+    state.otDraft = { file: f.name, rows };
+  } catch (e) { toast(e.message, true); }
 }
 
 // ---------- Search across the app --------------------------------------
@@ -2152,6 +2245,8 @@ function shrinkMap(file) {         // maps keep more detail than vehicle photos
 document.addEventListener('change', async e => {
   if (e.target.id === 'orgPick') { state.orgSel = e.target.value; return renderCEdit(); }
   if (e.target.id === 'advFile' && e.target.files?.[0]) return advPick(e.target.files[0]);
+  if (e.target.id === 'otFile' && e.target.files?.[0]) { const f = e.target.files[0]; e.target.value = ''; return otUpload(f); }
+  if (e.target.id === 'otPick') { state.otSel = e.target.value; return renderOTRank(); }
   if (e.target.id === 'facPhFile' && e.target.files?.[0]) {
     const item = document.querySelector('[data-facsave]')?.dataset.facsave, cap = document.getElementById('facPhCap').value.trim();
     try { const img = await shrinkMap(e.target.files[0]);
@@ -2467,7 +2562,7 @@ function render() {
   $auth.hidden = true; $auth.innerHTML = ''; $shell.hidden = false;
   document.getElementById('appfoot').innerHTML = DISCLAIMER;
   renderTabs();
-  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, adv: renderAdv, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
+  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, adv: renderAdv, otrank: renderOTRank, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
 }
 async function refresh() {
   try { await api.load(); if (state.tab === 'admin') await api.loadLog(); } catch (e) { toast(e.message, true); }
@@ -2477,6 +2572,10 @@ async function refresh() {
 // ---------- events ---------------------------------------------------
 document.addEventListener('click', async e => {
   if (e.target.closest('#openSearch')) return openSearch();  if (e.target.id === 'exportAll') return exportAll(e.target);
+  if (e.target.id === 'otSave' && state.otDraft) { const asOf = document.getElementById('otAsOf').value || null, d = state.otDraft;
+    e.target.disabled = true; if (await run(async () => { await api.otRankUpload(asOf, d.file, d.rows); await api.loadOTRank(); state.otSel = state.otReports[0]?.id; }, 'OT ranking updated')) { $modal.innerHTML = ''; state.otDraft = null; } else e.target.disabled = false; return; }
+  { const b = e.target.closest('[data-otdel]'); if (b) { if (!confirm('Remove this OT report from the app?')) return; state.otSel = null;
+    return run(async () => { await api.otRankDelete(b.dataset.otdel); await api.loadOTRank(); }, 'Report removed'); } }
 
   if (e.target.id === 'signOutLink') { e.preventDefault(); return run(() => api.signOut(), 'Signed out'); }
   if (e.target.dataset?.close && e.target === e.target.closest('[data-close]')) { $modal.innerHTML = ''; return; }
@@ -2570,7 +2669,7 @@ document.addEventListener('click', async e => {
     return applyEdit('W:' + w.join('+')); }
   if (t.dataset.custom) { document.getElementById('customRow').style.display = 'flex'; document.getElementById('customCode').focus(); return; }
   if (t.dataset.setcustom) { const c = document.getElementById('customCode').value.trim().toUpperCase(); if (c) applyEdit('L:' + c); return; }
-  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'rcc') { try { await api.loadFacility(); } catch {} } if (t.dataset.tab === 'adv') { try { await api.loadAdvisories(); } catch {} state.advPrevSeen = advSeen(); advMarkSeen(); } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
+  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'rcc') { try { await api.loadFacility(); } catch {} } if (t.dataset.tab === 'otrank') { try { await api.loadOTRank(); } catch {} } if (t.dataset.tab === 'adv') { try { await api.loadAdvisories(); } catch {} state.advPrevSeen = advSeen(); advMarkSeen(); } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
   if (t.dataset.kind) { state.draft.kind = t.dataset.kind; return render(); }
   if (t.id === 'resetReq') { state.draft = newDraft(); return render(); }
   if (t.id === 'sendReq') {
