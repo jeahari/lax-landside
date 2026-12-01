@@ -247,6 +247,12 @@
   .chours{font-size:12px;color:#1D4F91;margin-top:2px}
   .btn.call small{font-size:10.5px;font-weight:700;opacity:.75;margin-right:2px}
   .mapbtn{font-size:12.5px}
+  .searchsheet{max-width:560px} .searchsheet #gq{width:100%;font-size:16px;padding:10px 12px}
+  .gres{max-height:60vh;overflow:auto;margin-top:8px} .gh{margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .gitem{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 6px;cursor:pointer;font:inherit;color:inherit}
+  .gitem b{display:block;font-size:14px;color:var(--navy)} .gitem span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px} .gitem mark{background:#FFF1A8;color:inherit;padding:0}
+  .backup{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap} .backup.due{border-color:#E0A800;background:#FFFBEA}
+  @media (max-width:699px){ #openSearch span{display:none} }
   .advlist{display:flex;flex-direction:column;gap:10px}
   .advcard{display:flex;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font:inherit;color:inherit;width:100%}
   .advcard:hover{border-color:#9AA5B1}
@@ -871,6 +877,8 @@ const demoApi = {
   async mapAdd(orgId, title, image) { this.db.contactMaps.push({ id: crypto.randomUUID(), org_id: orgId, title, image, sort_order: this.db.contactMaps.length + 1 }); this.save(); },
   async mapDelete(id) { this.db.contactMaps = this.db.contactMaps.filter(m => m.id !== id); this.save(); },
   async mapImage(id) { return this.db.contactMaps.find(m => m.id === id)?.image; },
+  async exportTable(table, key) { const src = key === 'log' ? state.log : key === 'adv' ? this.db.adv : this.db[key];
+    return structuredClone(src || []); },
   async loadAdvisories() { this.db.adv ||= DEMO_ADV.map(x => ({ ...x }));
     state.adv = this.db.adv.map(({ file, thumb, ...m }) => m); },
   async advThumb(id) { return this.db.adv.find(x => x.id === id)?.thumb; },
@@ -1075,6 +1083,9 @@ const supaApi = {
   async mapAdd(orgId, title, image) { this.ok(await this.sb.from('contact_maps').insert({ org_id: orgId, title, image, sort_order: (state.contactMaps?.length || 0) + 1 })); },
   async mapDelete(id) { this.ok(await this.sb.from('contact_maps').delete().eq('id', id)); },
   async mapImage(id) { const { data, error } = await this.sb.from('contact_maps').select('image').eq('id', id).single(); if (error) throw new Error(error.message); return data.image; },
+  async exportTable(table, key, cols) { const all = [];
+    for (let from = 0; ; from += 1000) { const r = await this.sb.from(table).select(cols || '*').range(from, from + 999);
+      if (r.error) throw new Error(r.error.message); all.push(...r.data); if (r.data.length < 1000) return all; } },
   async loadAdvisories() {
     const r = await this.sb.from('advisories').select('id,title,category,when_text,show_until,note,file_name,file_type,created_by,created_at,updated_at').order('created_at', { ascending: false }).limit(300);
     state.advMissing = !!r.error; state.adv = r.error ? [] : r.data; },
@@ -1148,6 +1159,7 @@ const shiftLine = (s, st) => { const std = shiftTime(s, st), mixed = crew(s, st.
   <div style="flex:1">${chipsFor(s, st)}${std ? `<div class="time">${mixed ? 'Standard ' : ''}${std}</div>` : ''}</div></div>`; };
 
 const ICON = {
+  search: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
   facility: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6M9 11h.01M15 11h.01"/></svg>',
   ref: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>',
   phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
@@ -1178,8 +1190,7 @@ function navGroups() {
     { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ['vlog', 'Log'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
     { key: 'phone', label: 'Phone numbers', short: 'Phone', icon: 'phone', n: nRev, subs: [['contacts', 'Phone numbers'], ['cedit', 'Edit'],
         ...(isAdmin() ? [['creview', `Review${badge(nRev)}`]] : [])] },
-    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', n: nAdv, showSubs: true, subs: [['adv', `Advisories${badge(nAdv)}`], ...REPORTS.map(r => [r.key, r.label])] },
-    { key: 'fac', label: 'Facility management', short: 'Facility', icon: 'facility', showSubs: true, subs: [['rcc', 'RCC']] },
+    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', n: nAdv, showSubs: true, subs: [['adv', `Advisories${badge(nAdv)}`], ['rcc', 'RCC facility'], ...REPORTS.map(r => [r.key, r.label])] },
     { key: 'chat', label: 'Chat', icon: 'chat', n: nChat, subs: [['chat', 'Chat']] },
     { key: 'acct', label: 'Account', icon: 'account', subs: [['account', 'Account']] },
   ];
@@ -1204,6 +1215,7 @@ function renderTabs() {
   const name = state.me?.full_name || (isAdmin() ? state.adminLabel || 'Landside Admin' : '');
   document.getElementById('who').innerHTML = `<div class="uname">${esc(name)}<small>${esc(roleText())}</small></div>
     <div class="avatar" title="${esc(name)}">${esc(initials(name || '?'))}</div>
+    <button class="iconbtn" id="openSearch" title="Search the app" aria-label="Search">${ICON.search}<span>Search</span></button>
     <button class="iconbtn" id="signOut" title="Sign out">${ICON.out}<span>Sign out</span></button>`;
 }
 
@@ -1526,7 +1538,7 @@ function renderChat(keepDraft) {
     lastWho = m.staff_id || m.sender_name;
   }
   $app.innerHTML = `<div class="chat">
-      <div class="cnote">Group chat for Landside Ops schedule coordination. Not for official or operational communications — use Teams or email for those.</div>
+      <div class="cnote"><b>Schedule coordination only.</b> Not for official orders or urgent operations — use radio, phone, Teams or email for those. Messages are kept and may be subject to public records requests.</div>
       <div class="clist" id="clist">${html || '<p class="muted" style="text-align:center;margin:30px 0">No messages yet. Say hello 👋</p>'}</div>
       <form class="cbar" id="chatForm"><textarea id="chatBox" rows="1" maxlength="1000" placeholder="Message the group…">${esc(draft)}</textarea>
         <button class="btn primary" type="submit">Send</button></form>
@@ -1791,6 +1803,112 @@ async function openMap(id) {
       if (on) { const r = ev.target.getBoundingClientRect(); requestAnimationFrame(() => { box.scrollLeft = (ev.clientX - r.left) * 2.5 - box.clientWidth / 2; box.scrollTop = (ev.clientY - r.top) * 2.5 - box.clientHeight / 2; }); } };
   } catch (e) { toast(e.message, true); }
 }
+// ---------- Backup: export everything to an Excel file ------------------
+const EXPORT_SETS = [
+  ['Staff', 'staff', 'staff'], ['Patterns', 'rotations', 'rotations'], ['Schedule changes', 'exceptions', 'exceptions'],
+  ['Time off requests', 'requests', 'requests'], ['OT postings', 'ot_posts', 'otPosts'], ['OT signups', 'ot_signups', 'otSignups'],
+  ['Holidays', 'holidays', 'holidays'], ['Shift types', 'shift_types', 'shiftTypes'], ['Chat', 'messages', 'messages'],
+  ['Change log', 'change_log', 'log'], ['Vehicles', 'vehicles', 'vehicles'], ['Vehicle trips', 'vehicle_trips', 'vtrips'],
+  ['Vehicle notes', 'vehicle_notes', 'vnotes'], ['Phone numbers', 'contacts', 'contacts'], ['Phone orgs', 'contact_orgs', 'contactOrgs'],
+  ['Phone edit requests', 'contact_requests', 'contactReqs'], ['RCC facility', 'facility_items', 'facItems'],
+  ['Advisories', 'advisories', 'adv', 'id,title,category,when_text,show_until,note,file_name,created_by,created_at,updated_at'],
+];
+const BIG_COLS = /^(photo|image|thumb|file|encrypted_password)$/;
+function xlsxBlob(sheets) {
+  const enc = new TextEncoder(), x = v => String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const col = i => { let s = ''; for (i++; i; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+  const used = new Set(), names = sheets.map(sh => { let n = sh.name.replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31), k = 2; while (used.has(n.toLowerCase())) n = `${sh.name.slice(0, 28)} ${k++}`; used.add(n.toLowerCase()); return n; });
+  const sheetXml = rows => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>${rows.map((r, ri) =>
+    `<row r="${ri + 1}">${r.map((v, ci) => v === null || v === undefined || v === '' ? '' : typeof v === 'number' && isFinite(v) ? `<c r="${col(ci)}${ri + 1}"${ri ? '' : ' s="1"'}><v>${v}</v></c>`
+      : `<c r="${col(ci)}${ri + 1}" t="inlineStr"${ri ? '' : ' s="1"'}><is><t xml:space="preserve">${x(String(v).slice(0, 32000))}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${x(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...sheets.map((sh, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sh.rows)]),
+  ].map(([n, t]) => [enc.encode(n), enc.encode(t)]);
+  const crcT = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = b => { let c = 0xFFFFFFFF; for (const v of b) c = crcT[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const parts = [], central = []; let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  for (const [name, data] of files) { const c = crc(data);
+    const head = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)]);
+    parts.push(head, name, data);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), name);
+    off += head.length + name.length + data.length; }
+  const csize = central.reduce((n, b) => n + b.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(csize), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function rowsFor(list) {
+  const keys = []; for (const r of list) for (const k of Object.keys(r)) if (!BIG_COLS.test(k) && !keys.includes(k)) keys.push(k);
+  return [keys.length ? keys : ['(no rows)'], ...list.map(r => keys.map(k => { const v = r[k]; return v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : v; }))];
+}
+async function exportAll(btn) {
+  btn.disabled = true; const label = btn.textContent; btn.textContent = 'Exporting…';
+  try {
+    const sheets = [{ name: 'About', rows: [['LAX Landside — full data export'], ['Exported', new Date().toLocaleString()], ['By', state.me?.full_name || state.adminLabel || 'admin'],
+      [''], ['Not included: vehicle photos, RCC photos, route maps and advisory PDFs/pictures (they stay in the app).'], ['Internal use only. Contains staff phone numbers and the RCC lock information.']] }];
+    for (const [name, table, demoKey, cols] of EXPORT_SETS) {
+      try { sheets.push({ name, rows: rowsFor(await api.exportTable(table, demoKey, cols)) }); }
+      catch (e) { sheets.push({ name, rows: [['Could not export this table'], [e.message]] }); }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(xlsxBlob(sheets)); a.download = `LAX-Landside-backup-${todayStr()}.xlsx`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    try { localStorage.setItem('landside-last-export', new Date().toISOString()); } catch {}
+    toast('Backup downloaded'); if (state.tab === 'admin') renderAdmin();
+  } catch (e) { toast(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+
+// ---------- Search across the app --------------------------------------
+function searchIndex() {
+  const out = [], add = (group, title, sub, attrs, text) => out.push({ group, title, sub, attrs, text: (text || `${title} ${sub}`).toLowerCase() });
+  const groups = navGroups();
+  for (const g of groups) for (const [k, l] of g.subs) { const label = l.replace(/<[^>]+>/g, '').replace(/\d+$/, '').trim();
+    const rep = REPORTS.find(r => r.key === k && r.link);
+    add('Pages', label, g.label === label ? '' : g.label, rep ? `data-surl="${esc(rep.url)}"` : `data-tab="${k}"`); }
+  for (const p of (state.staff || []).filter(x => x.active !== false))
+    add('Staff', p.full_name || p.short_name, [p.title, p.desk_phone && `Desk ${p.desk_phone}`, p.cell_phone && `Cell ${p.cell_phone}`].filter(Boolean).join(' · '),
+      `data-tab="contacts" data-sq="${esc(p.short_name)}"`, `${p.full_name} ${p.short_name} ${p.title || ''} ${p.desk_phone || ''} ${p.cell_phone || ''} ${(p.desk_phone || '').replace(/\D/g, '')} ${(p.cell_phone || '').replace(/\D/g, '')}`);
+  for (const c of state.contacts || [])
+    add('Phone numbers', c.name, [c.org, c.role, c.phone, c.phone2].filter(Boolean).join(' · '), `data-tab="contacts" data-sq="${esc(c.name)}"`,
+      [c.name, c.org, c.role, c.category, c.phone, c.phone2, c.email, c.notes, (c.phone || '').replace(/\D/g, ''), (c.phone2 || '').replace(/\D/g, '')].join(' '));
+  for (const f of state.facItems || [])
+    add('RCC facility', f.title, (f.body || '').split('\n').find(l => l.trim()) || '', `data-tab="rcc"`, `${f.title} ${f.body} ${(f.body || '').replace(/\D/g, ' ')} rcc facility`);
+  for (const a of state.adv || [])
+    add('Advisories', a.title, [a.category, a.when_text].filter(Boolean).join(' · '), `data-adv="${a.id}"`, `${a.title} ${a.category} ${a.when_text || ''} ${a.note || ''} ${a.file_name || ''}`);
+  for (const v of state.vehicles || [])
+    add('Vehicles', `${v.unit} · ${v.name || ''}`, v.location ? `Parked: ${v.location}` : '', `data-tab="vehicles"`, `${v.unit} ${v.name || ''} ${v.location || ''}`);
+  return out;
+}
+function openSearch() {
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet searchsheet">
+    <input type="search" id="gq" placeholder="Search people, numbers, RCC, advisories, vehicles…" autocomplete="off" enterkeyhint="search">
+    <div id="gres" class="gres"><p class="muted">Type a name, company, number or word.</p></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" data-close="1">Close</button></div></div></div>`;
+  const box = document.getElementById('gq'); box.focus();
+  if (!state.facItems) api.loadFacility().catch(() => {});
+  const hi = (t, words) => { let h = esc(t); for (const w of words) if (w.length > 1) h = h.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<mark>$1</mark>'); return h; };
+  box.oninput = () => {
+    const q = box.value.trim().toLowerCase(), res = document.getElementById('gres');
+    if (q.length < 2) { res.innerHTML = '<p class="muted">Type a name, company, number or word.</p>'; return; }
+    const words = q.split(/\s+/), hits = searchIndex().filter(x => words.every(w => x.text.includes(w) || x.text.includes(w.replace(/\D/g, '') || '\u0000')));
+    if (!hits.length) { res.innerHTML = '<p class="muted">Nothing found.</p>'; return; }
+    const by = {}; for (const h of hits) (by[h.group] ||= []).push(h);
+    res.innerHTML = Object.entries(by).map(([g, list]) => `<h4 class="gh">${esc(g)}</h4>${list.slice(0, 8).map(h =>
+      `<button class="gitem" ${h.attrs}><b>${hi(h.title, words)}</b>${h.sub ? `<span>${hi(h.sub, words)}</span>` : ''}</button>`).join('')}${list.length > 8 ? `<p class="muted" style="font-size:12px;margin:2px 0 6px">+${list.length - 8} more — type more to narrow it down</p>` : ''}`).join('');
+  };
+}
+document.addEventListener('click', e => {      // runs before the main handler: remember the search and close the search box
+  const b = e.target.closest('.gitem'); if (!b) return;
+  if (b.dataset.surl) { window.open(b.dataset.surl, '_blank', 'noopener'); e.stopPropagation(); return; }
+  if (b.dataset.sq) state.cq = b.dataset.sq;
+  if (b.dataset.tab) $modal.innerHTML = '';
+}, true);
+
 // ---------- Advisories (closures, construction, events) -----------------
 const ADV_CATS = ['Road closure', 'Construction', 'Event', 'Operations', 'General'];
 const advKey = () => `landside-adv-seen-${state.me?.id || state.adminLabel || 'admin'}`;
@@ -1925,7 +2043,7 @@ function renderRCC() {
       <div class="facbody">${facBody(it.body)}</div>
       ${ph.length ? `<div class="facphotos">${ph.map(x => `<button class="facth" data-facph="${x.id}"><img data-fid="${x.id}" alt="${esc(x.caption || '')}"><span>${esc(x.caption || '')}</span></button>`).join('')}</div>` : ''}
       <div class="muted facupd">Updated ${when(it.updated_at)}${it.updated_by ? ` · ${esc(it.updated_by)}` : ''}</div></div>`; };
-  $app.innerHTML = `<div class="fachead"><h2>RCC</h2>${adm ? '<button class="btn primary sm" data-facedit="">+ Add note</button>' : ''}</div>
+  $app.innerHTML = `<div class="fachead"><div><h2>RCC</h2><div class="muted" style="font-size:13px">Facility management</div></div>${adm ? '<button class="btn primary sm" data-facedit="">+ Add note</button>' : ''}</div>
     <p class="muted facwarn">Internal use only. Lock combinations and contacts stay inside the group.</p>
     ${state.facMissing ? '<div class="card"><p class="muted" style="margin:0">Facility notes are not set up yet. An admin needs to run the facility SQL step in Supabase.</p></div>' : ''}
     ${items.length ? items.map(card).join('') : state.facMissing ? '' : '<p class="muted">No notes yet.</p>'}`;
@@ -2168,7 +2286,13 @@ function renderAdmin() {
     ${timed(st) ? `<td>${tmIn('data-k="start_time"', st.start_time)}</td><td>${tmIn('data-k="end_time"', st.end_time)}</td><td><button class="btn sm" data-savest="${st.code}">Save</button></td>`
       : `<td colspan="3" class="muted">No fixed time — set each person's start time above</td>`}</tr>`).join('');
   const log = state.log.slice(0, 40).map(l => `<tr><td class="muted">${new Date(l.changed_at).toLocaleString()}</td><td>${esc(l.actor_email || 'system')}</td><td>${esc(describeLog(l))}</td></tr>`).join('');
+  let lastExp = ''; try { lastExp = localStorage.getItem('landside-last-export') || ''; } catch {}
+  const expDays = lastExp ? Math.floor((Date.now() - new Date(lastExp)) / 864e5) : null;
   $app.innerHTML = `
+    <div class="card backup ${expDays === null || expDays >= 7 ? 'due' : ''}"><div><b>Backup</b>
+      <div class="muted" style="font-size:13px">${lastExp ? `Last export from this device: ${new Date(lastExp).toLocaleDateString()} (${expDays === 0 ? 'today' : `${expDays} day${expDays === 1 ? '' : 's'} ago`})` : 'No export from this device yet.'}${expDays === null || expDays >= 7 ? ' · <b>Export one now — do it weekly.</b>' : ''}</div>
+      <div class="muted" style="font-size:12px">Downloads everything as one Excel file (one tab per table). Photos, maps and PDFs are not included. Keep the file on your City drive, not a personal one.</div></div>
+      <button class="btn primary" id="exportAll">Export all data</button></div>
     <h3 class="sect" style="margin-top:4px">People & patterns</h3>
     <div class="scroll"><table class="t people"><thead><tr><th>Name on schedule</th><th>Group / level / personal hours</th><th>Login</th><th></th></tr></thead>${people}</table></div>
     <h3 class="sect">Add person</h3>
@@ -2352,6 +2476,8 @@ async function refresh() {
 
 // ---------- events ---------------------------------------------------
 document.addEventListener('click', async e => {
+  if (e.target.closest('#openSearch')) return openSearch();  if (e.target.id === 'exportAll') return exportAll(e.target);
+
   if (e.target.id === 'signOutLink') { e.preventDefault(); return run(() => api.signOut(), 'Signed out'); }
   if (e.target.dataset?.close && e.target === e.target.closest('[data-close]')) { $modal.innerHTML = ''; return; }
   { const b = e.target.closest('[data-adv],[data-advedit],[data-advsave],[data-advdel]');
