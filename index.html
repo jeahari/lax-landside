@@ -247,6 +247,22 @@
   .chours{font-size:12px;color:#1D4F91;margin-top:2px}
   .btn.call small{font-size:10.5px;font-weight:700;opacity:.75;margin-right:2px}
   .mapbtn{font-size:12.5px}
+  .advlist{display:flex;flex-direction:column;gap:10px}
+  .advcard{display:flex;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font:inherit;color:inherit;width:100%}
+  .advcard:hover{border-color:#9AA5B1}
+  .advth{flex:none;width:84px;height:108px;border-radius:6px;overflow:hidden;background:#EEF2F6;border:1px solid var(--line)} .advth.none{display:none}
+  .advth img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .advtx{min-width:0;display:flex;flex-direction:column;gap:3px} .advtx b{font-size:14.5px;line-height:1.3;color:var(--navy)}
+  .advtop{display:flex;gap:6px;align-items:center}
+  .advcat{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#EEF2F6;color:#334155}
+  .advcat.c0{background:#FDECEC;color:#9B1C1C} .advcat.c1{background:#FFF4E0;color:#8A4B00} .advcat.c2{background:#E8F0FD;color:#1D4F91} .advcat.c3{background:#E7F6EC;color:#137a3a}
+  .advnew{font-size:10.5px;font-weight:800;color:#fff;background:#C62828;border-radius:4px;padding:1px 5px}
+  .advwhen{font-size:13px;color:#334155} .advby{font-size:12px}
+  .advpast{margin-top:16px} .advpast summary{cursor:pointer;font-weight:600;color:var(--muted);margin-bottom:10px}
+  .advsheet h3{margin:6px 0 2px} .advnote{font-size:13.5px;margin:6px 0 4px}
+  .advbox{background:#fff} .advbox canvas{display:block;width:100%;cursor:zoom-in;border-bottom:1px solid var(--line)}
+  .advbox.zoom canvas{width:250%;max-width:none;cursor:zoom-out}
+  .advpick{display:inline-flex} #advDl{text-decoration:none}
   .fachead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 2px} .fachead h2{margin:0}
   .facwarn{font-size:12.5px;margin:0 0 12px}
   .faccard .facttl{display:flex;align-items:flex-start;justify-content:space-between;gap:10px} .faccard h3{margin:0 0 8px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--navy)}
@@ -652,6 +668,12 @@ const DEMO_ORGS = [
   { id: 'o2', name: 'ABM – Employee Lots, Shuttle Service & Maintenance', category: 'Parking Services', contract_no: 'DA-5522', services: 'Shuttle service (labor): employee shuttles', lawa_contacts: 'Asgedom Asmelash, Elena Cortinas', routes: 'Lot East – Terminals 1 to TBIT\nLot West – Terminals 4 to 7\nLot South – all terminals', sort_order: 2, active: true },
   { id: 'o3', name: 'LAZ – LAX Transportation Shuttles', category: 'Parking Services', contract_no: 'DA-5504', services: 'Economy shuttle service, Airport Connector (CTA), Metro Connector, ADA (CTA)', lawa_contacts: 'Jason Harris', sort_order: 3, active: true },
 ];
+const DEMO_ADV = [
+  { id: 'a1', title: 'Directional closure — Westbound 98th St between Vicksburg Ave and Sepulveda Blvd', category: 'Road closure',
+    when_text: 'Friday, December 4, 2026 at 10PM through January 2028', show_until: '2028-01-31', note: 'ATMP Roadway Improvements Project · new bridge structure. EB 98th St stays open with one lane.',
+    thumb: 'ann/atmp-wb98-thumb.jpg', file: 'ann/atmp-wb98.pdf', file_name: 'ATMP_WB98_12.4.26.pdf', file_type: 'application/pdf',
+    created_by: 'jchang.admin', created_at: '2026-12-01T19:50:00Z' },
+];
 const DEMO_FAC = {
   items: [
     { id: 'f1', site: 'RCC', sort_order: 1, title: 'Bus bypass gate locks', updated_by: 'Becker', updated_at: '2026-11-30T23:40:00Z',
@@ -719,6 +741,7 @@ const demoApi = {
   async load() {
     for (const k of KEYS) state[k] = structuredClone(this.db[k]);
     state.vehicles = structuredClone(this.db.vehicles); state.vtrips = structuredClone(this.db.vtrips); state.vnotes = structuredClone(this.db.vnotes);
+    await this.loadAdvisories();
     state.me = state.staff.find(p => p.id === this.who) || null;
     const da = DEMO_ADMINS[this.who];
     state.admin = this.who === 'admin' || !!da || state.me?.role === 'admin';
@@ -848,6 +871,15 @@ const demoApi = {
   async mapAdd(orgId, title, image) { this.db.contactMaps.push({ id: crypto.randomUUID(), org_id: orgId, title, image, sort_order: this.db.contactMaps.length + 1 }); this.save(); },
   async mapDelete(id) { this.db.contactMaps = this.db.contactMaps.filter(m => m.id !== id); this.save(); },
   async mapImage(id) { return this.db.contactMaps.find(m => m.id === id)?.image; },
+  async loadAdvisories() { this.db.adv ||= DEMO_ADV.map(x => ({ ...x }));
+    state.adv = this.db.adv.map(({ file, thumb, ...m }) => m); },
+  async advThumb(id) { return this.db.adv.find(x => x.id === id)?.thumb; },
+  async advFile(id) { return this.db.adv.find(x => x.id === id)?.file; },
+  async advSave(a) { if (!isAdmin()) throw new Error('Only admin logins can post advisories');
+    if (a.id) { Object.assign(this.db.adv.find(x => x.id === a.id), a, { updated_at: new Date().toISOString() }); }
+    else this.db.adv.push({ id: crypto.randomUUID(), created_by: state.me?.short_name || state.adminLabel || 'Admin', created_at: new Date().toISOString(), ...a });
+    this.save(); },
+  async advDelete(id) { this.db.adv = this.db.adv.filter(x => x.id !== id); this.save(); },
   async loadFacility() {
     this.db.facItems ||= DEMO_FAC.items.map(x => ({ ...x })); this.db.facPhotos ||= DEMO_FAC.photos.map(x => ({ ...x }));
     state.facItems = structuredClone(this.db.facItems); state.facPhotos = this.db.facPhotos.map(({ image, ...m }) => m); },
@@ -970,6 +1002,7 @@ const supaApi = {
     await this.loadMessages().catch(() => { state.messages = []; });
     await this.loadVehicles().catch(() => { state.vehicles = []; state.vtrips = []; state.vnotes = []; });
     await this.loadContacts().catch(() => { state.contacts = []; state.contactReqs = []; });
+    await this.loadAdvisories().catch(() => { state.adv = []; });
     state.me = state.staff.find(p => p.email === this.email) || null;
     const ma = await this.sb.rpc('my_admin');
     if (ma.error) { state.admin = !!this.ok(await this.sb.rpc('is_admin')); state.canOT = state.admin; state.adminOwner = null; state.adminLabel = state.admin ? 'Admin' : null; }
@@ -1042,6 +1075,13 @@ const supaApi = {
   async mapAdd(orgId, title, image) { this.ok(await this.sb.from('contact_maps').insert({ org_id: orgId, title, image, sort_order: (state.contactMaps?.length || 0) + 1 })); },
   async mapDelete(id) { this.ok(await this.sb.from('contact_maps').delete().eq('id', id)); },
   async mapImage(id) { const { data, error } = await this.sb.from('contact_maps').select('image').eq('id', id).single(); if (error) throw new Error(error.message); return data.image; },
+  async loadAdvisories() {
+    const r = await this.sb.from('advisories').select('id,title,category,when_text,show_until,note,file_name,file_type,created_by,created_at,updated_at').order('created_at', { ascending: false }).limit(300);
+    state.advMissing = !!r.error; state.adv = r.error ? [] : r.data; },
+  async advThumb(id) { const { data, error } = await this.sb.from('advisories').select('thumb').eq('id', id).single(); if (error) throw new Error(error.message); return data.thumb; },
+  async advFile(id) { const { data, error } = await this.sb.from('advisories').select('file').eq('id', id).single(); if (error) throw new Error(error.message); return data.file; },
+  async advSave(a) { const { id, ...rest } = a; this.ok(await (id ? this.sb.from('advisories').update(rest).eq('id', id) : this.sb.from('advisories').insert(rest))); },
+  async advDelete(id) { this.ok(await this.sb.from('advisories').delete().eq('id', id)); },
   async loadFacility() {
     const [i, ph] = await Promise.all([this.sb.from('facility_items').select('*').order('sort_order'),
       this.sb.from('facility_photos').select('id,item_id,caption,sort_order').order('sort_order')]);
@@ -1129,6 +1169,7 @@ function navGroups() {
     + openOTList().filter(x => x.canAssignNow && signupsFor(x.date, x.code).some(g => g.status === 'interested')).length : 0;
   const nRev = isAdmin() ? (state.contactReqs || []).filter(r => r.status === 'pending').length : 0;
   const nChat = unreadCount(), badge = n => n ? `<span class="badge">${n}</span>` : '';
+  const nAdv = advUnread();
   const g = [
     { key: 'sched', label: 'Schedule', icon: 'schedule', n: nAppr, subs: [['schedule', 'Schedule'],
         ...(state.me ? [['requests', 'My requests']] : []),
@@ -1137,7 +1178,7 @@ function navGroups() {
     { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ['vlog', 'Log'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
     { key: 'phone', label: 'Phone numbers', short: 'Phone', icon: 'phone', n: nRev, subs: [['contacts', 'Phone numbers'], ['cedit', 'Edit'],
         ...(isAdmin() ? [['creview', `Review${badge(nRev)}`]] : [])] },
-    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', showSubs: true, subs: REPORTS.map(r => [r.key, r.label]) },
+    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', n: nAdv, showSubs: true, subs: [['adv', `Advisories${badge(nAdv)}`], ...REPORTS.map(r => [r.key, r.label])] },
     { key: 'fac', label: 'Facility management', short: 'Facility', icon: 'facility', showSubs: true, subs: [['rcc', 'RCC']] },
     { key: 'chat', label: 'Chat', icon: 'chat', n: nChat, subs: [['chat', 'Chat']] },
     { key: 'acct', label: 'Account', icon: 'account', subs: [['account', 'Account']] },
@@ -1750,6 +1791,127 @@ async function openMap(id) {
       if (on) { const r = ev.target.getBoundingClientRect(); requestAnimationFrame(() => { box.scrollLeft = (ev.clientX - r.left) * 2.5 - box.clientWidth / 2; box.scrollTop = (ev.clientY - r.top) * 2.5 - box.clientHeight / 2; }); } };
   } catch (e) { toast(e.message, true); }
 }
+// ---------- Advisories (closures, construction, events) -----------------
+const ADV_CATS = ['Road closure', 'Construction', 'Event', 'Operations', 'General'];
+const advKey = () => `landside-adv-seen-${state.me?.id || state.adminLabel || 'admin'}`;
+const advSeen = () => { try { return localStorage.getItem(advKey()) || ''; } catch { return ''; } };
+const advUnread = () => { const seen = advSeen(); return (state.adv || []).filter(a => a.created_at > seen && advCurrent(a)).length; };
+const advCurrent = a => !a.show_until || a.show_until >= todayStr();
+function advMarkSeen() { const top = (state.adv || []).reduce((m, a) => a.created_at > m ? a.created_at : m, '');
+  if (top) try { localStorage.setItem(advKey(), top); } catch {} }
+const advImg = {};
+let pdfjsP;
+const pdfjs = () => pdfjsP ||= import(new URL('pdfjs/pdf.min.mjs', location.href).href).then(m => {
+  m.GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.mjs', location.href).href; return m; });
+const toBytes = async src => new Uint8Array(await (await fetch(src)).arrayBuffer());
+async function pdfRender(bytes, width, maxPages = 12) {
+  const lib = await pdfjs(), doc = await lib.getDocument({ data: bytes }).promise, out = [];
+  for (let i = 1; i <= Math.min(doc.numPages, maxPages); i++) {
+    const pg = await doc.getPage(i), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: width / v1.width });
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: g, viewport: vp }).promise; out.push(c);
+  }
+  return { doc, pages: out, more: doc.numPages > maxPages };
+}
+async function pdfLines(doc) {     // first lines of page 1, biggest text first — used to fill in the form
+  const tc = await (await doc.getPage(1)).getTextContent();
+  const its = tc.items.filter(i => i.str.trim()).map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], h: Math.abs(i.transform[3]) || i.height || 10, w: i.width }));
+  its.sort((a, b) => b.y - a.y || a.x - b.x);
+  const lines = [];
+  for (const it of its) { const L = lines.find(l => Math.abs(l.y - it.y) < Math.max(l.h, it.h) * 0.6 && it.h > l.h * 0.4 && it.h < l.h * 2.5);
+    if (L) { L.items.push(it); L.h = Math.max(L.h, it.h); } else lines.push({ y: it.y, h: it.h, items: [it] }); }
+  for (const l of lines) { l.items.sort((a, b) => a.x - b.x); let t = '', end = null;
+    for (const it of l.items) { if (end !== null && it.x - end > l.h * 0.15 && !t.endsWith(' ') && !it.s.startsWith(' ')) t += ' '; t += it.s; end = it.x + it.w; }
+    l.t = t.replace(/\s+/g, ' ').trim(); }
+  return lines.sort((a, b) => b.y - a.y).filter(l => l.t.length > 2);
+}
+function advGuess(lines) {
+  const top = lines.slice(0, 4).map(l => l.t), all = lines.map(l => l.t).join(' ');
+  const cap = t => t === t.toUpperCase() ? t.toLowerCase().replace(/^./, c => c.toUpperCase()) : t;
+  const title = top[1] && top[0].length < 40 ? `${cap(top[0])} — ${top[1]}` : cap(top[0] || '');
+  const when = top.find(t => /\b(20\d\d|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.test(t)) || '';
+  const cat = /clos|detour|lane/i.test(all) ? 'Road closure' : /construct/i.test(all) ? 'Construction' : /event|parade|race/i.test(all) ? 'Event' : 'General';
+  const M = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  let until = ''; const m = when.match(/(?:through|thru|until|to|–|-)\s+(?:\w+day,?\s+)?([a-z]+)\s*(\d{1,2})?,?\s*(20\d\d)/i);
+  if (m && M.includes(m[1].toLowerCase())) { const mo = M.indexOf(m[1].toLowerCase()), y = +m[3];
+    const d = m[2] ? +m[2] : new Date(y, mo + 1, 0).getDate(); until = `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+  return { title: title.slice(0, 200), when_text: when.slice(0, 160), category: cat, show_until: until };
+}
+function renderAdv() {
+  const adm = isAdmin(), list = state.adv || [], seen = state.advPrevSeen ?? advSeen();
+  const cur = list.filter(advCurrent), past = list.filter(a => !advCurrent(a));
+  const md2 = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`; };
+  const card = a => `<button class="advcard" data-adv="${a.id}">
+      <div class="advth"><img data-aid="${a.id}" alt=""></div>
+      <div class="advtx"><div class="advtop"><span class="advcat c${ADV_CATS.indexOf(a.category)}">${esc(a.category)}</span>${a.created_at > seen ? '<span class="advnew">NEW</span>' : ''}</div>
+        <b>${esc(a.title)}</b>${a.when_text ? `<div class="advwhen">${esc(a.when_text)}</div>` : ''}
+        <div class="muted advby">Posted ${md2(a.created_at)}${a.created_by ? ` · ${esc(a.created_by)}` : ''}${a.show_until ? ` · until ${md(a.show_until)}/${a.show_until.slice(2, 4)}` : ''}</div></div></button>`;
+  $app.innerHTML = `<div class="fachead"><h2>Advisories</h2>${adm ? '<button class="btn primary sm" data-advedit="">+ Post advisory</button>' : ''}</div>
+    <p class="muted facwarn">Closures, construction and event notices. Tap one to open it.</p>
+    ${state.advMissing ? '<div class="card"><p class="muted" style="margin:0">Advisories are not set up yet. An admin needs to run the advisories SQL step in Supabase.</p></div>' : ''}
+    ${cur.length ? `<div class="advlist">${cur.map(card).join('')}</div>` : state.advMissing ? '' : '<p class="muted">No current advisories.</p>'}
+    ${past.length ? `<details class="advpast"${state.advPastOpen ? ' open' : ''}><summary>Past (${past.length})</summary><div class="advlist">${past.map(card).join('')}</div></details>` : ''}`;
+  const det = $app.querySelector('.advpast'); if (det) det.ontoggle = () => { state.advPastOpen = det.open; };
+  $app.querySelectorAll('img[data-aid]').forEach(async im => { const id = im.dataset.aid;
+    try { const t = advImg[id] ||= await api.advThumb(id); if (t) im.src = t; else im.closest('.advth').classList.add('none'); } catch {} });
+}
+async function openAdv(id) {
+  const a = (state.adv || []).find(x => x.id === id); if (!a) return;
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet mapsheet advsheet">
+    <div class="advtop"><span class="advcat c${ADV_CATS.indexOf(a.category)}">${esc(a.category)}</span></div>
+    <h3>${esc(a.title)}</h3>${a.when_text ? `<div class="advwhen">${esc(a.when_text)}</div>` : ''}${a.note ? `<p class="advnote">${esc(a.note)}</p>` : ''}
+    <div class="mapbox advbox"><p class="muted" style="padding:12px">Loading…</p></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="muted" style="font-size:12px;flex:1">Tap to zoom in or out.</span>
+      ${isAdmin() ? `<button class="btn" data-advedit="${a.id}">Edit</button>` : ''}<a class="btn" id="advDl" hidden>Download</a><button class="btn" data-close="1">Close</button></div></div></div>`;
+  try {
+    const src = await api.advFile(id), box = $modal.querySelector('.advbox'); if (!box || !src) { if (box) box.innerHTML = '<p class="muted" style="padding:12px">No file attached.</p>'; return; }
+    const bytes = await toBytes(src), blob = new Blob([bytes], { type: a.file_type || 'application/pdf' }), dl = document.getElementById('advDl');
+    if (dl) { dl.href = URL.createObjectURL(blob); dl.download = a.file_name || 'advisory'; dl.hidden = false; }
+    if ((a.file_type || '').startsWith('image/')) box.innerHTML = `<img src="${esc(src)}" alt="">`;
+    else { const { pages, more } = await pdfRender(bytes, Math.min(1800, Math.round((box.clientWidth || 800) * 2)));
+      if (!$modal.contains(box)) return; box.innerHTML = ''; pages.forEach(c => box.appendChild(c));
+      if (more) box.insertAdjacentHTML('beforeend', '<p class="muted" style="padding:8px 12px">More pages — use Download to see the whole file.</p>'); }
+    box.onclick = ev => { if (!ev.target.closest('canvas,img')) return; const on = box.classList.toggle('zoom');
+      if (on) { const r = ev.target.getBoundingClientRect(); requestAnimationFrame(() => { box.scrollLeft = (ev.clientX - r.left) * 2.5 - box.clientWidth / 2; box.scrollTop = box.scrollTop + (ev.clientY - r.top) * 1.5; }); } };
+  } catch (e) { const box = $modal.querySelector('.advbox'); if (box) box.innerHTML = `<p class="muted" style="padding:12px">Could not show this file here (${esc(e.message)}). Use Download.</p>`; }
+}
+function openAdvEdit(id) {
+  const a = id ? state.adv.find(x => x.id === id) : null; state.advDraft = null;
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet facsheet"><h3>${a ? 'Edit advisory' : 'Post advisory'}</h3>
+    ${a ? '' : `<div class="f"><label>File <span class="muted">(PDF or picture, up to 6 MB)</span></label>
+      <label class="btn advpick">Choose file…<input type="file" accept="application/pdf,image/*" id="advFile" hidden></label>
+      <div id="advPrev" class="muted" style="font-size:12.5px;margin-top:6px">The title and dates are filled in from the file. Check them before posting.</div></div>`}
+    <div class="f"><label>Title</label><input id="advT" maxlength="200" value="${esc(a?.title || '')}"></div>
+    <div class="f"><label>When</label><input id="advW" maxlength="160" value="${esc(a?.when_text || '')}" placeholder="e.g. Fri 12/4 10 PM through Jan 2028"></div>
+    <div style="display:flex;gap:10px"><div class="f" style="flex:1"><label>Type</label><select id="advC">${ADV_CATS.map(c => `<option${c === (a?.category || 'General') ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
+      <div class="f" style="flex:1"><label>Show until <span class="muted">(optional)</span></label><input type="date" id="advU" value="${esc(a?.show_until || '')}"></div></div>
+    <div class="f"><label>Note for the group <span class="muted">(optional)</span></label><textarea id="advN" rows="2" maxlength="600">${esc(a?.note || '')}</textarea></div>
+    <p class="muted" style="font-size:12px;margin:0 0 8px">After the "show until" date it moves to Past. Leave it blank to keep it current until removed.</p>
+    <div style="display:flex;gap:8px;align-items:center">${a ? `<button class="btn danger" data-advdel="${a.id}">Remove</button>` : ''}<span style="flex:1"></span>
+      <button class="btn" data-close="1">Cancel</button><button class="btn primary" data-advsave="${a?.id || ''}">${a ? 'Save' : 'Post'}</button></div>
+  </div></div>`;
+}
+const fileDataURL = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => bad(new Error('Could not read the file')); r.readAsDataURL(f); });
+async function advPick(f) {
+  const prev = document.getElementById('advPrev');
+  if (f.size > 6 * 1024 * 1024) { prev.textContent = 'That file is over 6 MB. Ask for a smaller copy or send a picture of it.'; return; }
+  prev.textContent = 'Reading the file…';
+  try {
+    let draft;
+    if (f.type.startsWith('image/')) { const img = await shrinkMap(f); const im = new Image(); im.src = img; await im.decode();
+      const c = document.createElement('canvas'), w = Math.min(360, im.width); c.width = w; c.height = Math.round(im.height * w / im.width); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      draft = { file: img, file_type: 'image/jpeg', file_name: f.name.replace(/\.\w+$/, '') + '.jpg', thumb: c.toDataURL('image/jpeg', 0.7) }; }
+    else { const bytes = new Uint8Array(await f.arrayBuffer()); const { doc, pages } = await pdfRender(bytes.slice(), 360, 1);
+      draft = { file: await fileDataURL(f), file_type: 'application/pdf', file_name: f.name, thumb: pages[0].toDataURL('image/jpeg', 0.7) };
+      try { const g = advGuess(await pdfLines(doc));
+        const set = (k, v) => { const el = document.getElementById(k); if (el && !el.value && v) el.value = v; };
+        set('advT', g.title); set('advW', g.when_text); set('advU', g.show_until); if (g.category) document.getElementById('advC').value = g.category; } catch {} }
+    state.advDraft = draft;
+    prev.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><img src="${draft.thumb}" style="width:64px;border:1px solid var(--line);border-radius:6px"><span>${esc(f.name)} · ${(f.size / 1024 / 1024).toFixed(1)} MB</span></div>`;
+  } catch (e) { prev.textContent = 'Could not read that file: ' + e.message; }
+}
+
 // ---------- Facility management ---------------------------------------
 const facImg = {};   // photo cache so the 1-minute refresh doesn't re-download pictures
 const facBody = t => esc(t).replace(/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g, (m, a, b, c) => `<a href="tel:${a}${b}${c}">${m}</a>`);
@@ -1871,6 +2033,7 @@ function shrinkMap(file) {         // maps keep more detail than vehicle photos
 }
 document.addEventListener('change', async e => {
   if (e.target.id === 'orgPick') { state.orgSel = e.target.value; return renderCEdit(); }
+  if (e.target.id === 'advFile' && e.target.files?.[0]) return advPick(e.target.files[0]);
   if (e.target.id === 'facPhFile' && e.target.files?.[0]) {
     const item = document.querySelector('[data-facsave]')?.dataset.facsave, cap = document.getElementById('facPhCap').value.trim();
     try { const img = await shrinkMap(e.target.files[0]);
@@ -2180,7 +2343,7 @@ function render() {
   $auth.hidden = true; $auth.innerHTML = ''; $shell.hidden = false;
   document.getElementById('appfoot').innerHTML = DISCLAIMER;
   renderTabs();
-  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
+  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, adv: renderAdv, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
 }
 async function refresh() {
   try { await api.load(); if (state.tab === 'admin') await api.loadLog(); } catch (e) { toast(e.message, true); }
@@ -2191,6 +2354,23 @@ async function refresh() {
 document.addEventListener('click', async e => {
   if (e.target.id === 'signOutLink') { e.preventDefault(); return run(() => api.signOut(), 'Signed out'); }
   if (e.target.dataset?.close && e.target === e.target.closest('[data-close]')) { $modal.innerHTML = ''; return; }
+  { const b = e.target.closest('[data-adv],[data-advedit],[data-advsave],[data-advdel]');
+    if (b) { const d = b.dataset;
+      if (d.adv) return openAdv(d.adv);
+      if (d.advedit !== undefined) return openAdvEdit(d.advedit);
+      if (d.advsave !== undefined) {
+        const v = { title: document.getElementById('advT').value.trim(), when_text: document.getElementById('advW').value.trim() || null,
+          category: document.getElementById('advC').value, show_until: document.getElementById('advU').value || null, note: document.getElementById('advN').value.trim() || null };
+        if (!d.advsave && !state.advDraft) return toast('Choose the PDF or picture first.', true);
+        if (!v.title) return toast('Give the advisory a title.', true);
+        const row = d.advsave ? { id: d.advsave, ...v } : { ...v, ...state.advDraft };
+        b.disabled = true; b.textContent = 'Saving…';
+        if (await run(async () => { await api.advSave(row); await api.loadAdvisories(); }, d.advsave ? 'Saved' : 'Posted')) { $modal.innerHTML = ''; state.advDraft = null; }
+        else { b.disabled = false; b.textContent = d.advsave ? 'Save' : 'Post'; }
+        return; }
+      if (d.advdel) { if (!confirm('Remove this advisory for everyone? This cannot be undone.')) return;
+        $modal.innerHTML = ''; return run(async () => { await api.advDelete(d.advdel); delete advImg[d.advdel]; await api.loadAdvisories(); }, 'Removed'); }
+    } }
   { const b = e.target.closest('[data-facph],[data-facedit],[data-facsave],[data-facdel],[data-facphdel]');
     if (b) { const d = b.dataset;
       if (d.facph) return openFacPhoto(d.facph);
@@ -2264,7 +2444,7 @@ document.addEventListener('click', async e => {
     return applyEdit('W:' + w.join('+')); }
   if (t.dataset.custom) { document.getElementById('customRow').style.display = 'flex'; document.getElementById('customCode').focus(); return; }
   if (t.dataset.setcustom) { const c = document.getElementById('customCode').value.trim().toUpperCase(); if (c) applyEdit('L:' + c); return; }
-  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'rcc') { try { await api.loadFacility(); } catch {} } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
+  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'rcc') { try { await api.loadFacility(); } catch {} } if (t.dataset.tab === 'adv') { try { await api.loadAdvisories(); } catch {} state.advPrevSeen = advSeen(); advMarkSeen(); } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
   if (t.dataset.kind) { state.draft.kind = t.dataset.kind; return render(); }
   if (t.id === 'resetReq') { state.draft = newDraft(); return render(); }
   if (t.id === 'sendReq') {
