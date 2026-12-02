@@ -546,7 +546,7 @@ function canApprove(r) {
 const isApprover = () => levelOf(state.me) >= 2;        // admin logins never approve time off
 const approverText = p => levelOf(p) === 2 ? 'the Chief' : 'any ASO III or the Chief';
 const reqWhat = r => r.kind === 'leave' ? `${r.leave_code} — time off`
-  : `Work ${shiftByCode(r.shift_code)?.name || r.shift_code}${r.start_time ? ` ${t5(r.start_time)}–${t5(r.end_time)}` : ''}`;
+  : `Work ${shiftByCode(r.shift_code)?.name || r.shift_code}${SHOW_HOURS && r.start_time ? ` ${t5(r.start_time)}–${t5(r.end_time)}` : ''}`;
 const reqDates = r => r.start_date === r.end_date ? `${DOW[dow(r.start_date)]} ${md(r.start_date)}` : `${DOW[dow(r.start_date)]} ${md(r.start_date)} – ${DOW[dow(r.end_date)]} ${md(r.end_date)}`;
 // Coverage after approving a time-off request: which timed shifts drop to 0?
 // ---------- OT --------------------------------------------------------
@@ -636,7 +636,7 @@ function personInterval(p, d, code) {
   const t = personTimes(p, d, code); if (!t) return null;
   return interval(d, { ...shiftByCode(code), start_time: t[0], end_time: t[1] });
 }
-const hoursLabel = (p, d, code) => { const t = personTimes(p, d, code), st = shiftByCode(code);
+const hoursLabel = (p, d, code) => { if (!SHOW_HOURS) return ''; const t = personTimes(p, d, code), st = shiftByCode(code);
   return t && !(timed(st) && t[0] === t5(st.start_time) && t[1] === t5(st.end_time)) ? `${t[0]}–${t[1]}` : ''; };
 // Every timed shift a person works around `now`, using their own hours.
 function personShifts(now) {
@@ -1158,8 +1158,9 @@ const isAdmin = () => !!state.admin;
 const loginEmail = v => { v = v.trim().toLowerCase(); return v.includes('@') ? v : v.endsWith('.admin') ? `${v}@landside.ops` : `${v}@lawa.org`; };
 const ownedByMyAdmin = id => !!state.adminOwner && state.adminOwner === id;   // an admin login can't edit its owner's records
 const canEdit = p => (isAdmin() && !ownedByMyAdmin(p.id)) || (!!state.me && state.me.id === p.id);
+const SHOW_HOURS = false;   // group asked that work hours not be shown anywhere (admin staff hours are flexible)
 const shiftTime = (s, st) => {
-  if (!timed(st)) return '';
+  if (!SHOW_HOURS || !timed(st)) return '';
   const iv = interval(s, st);
   return st.starts_prev_day ? `${DOW[iv.start.getDay()]} ${hm(iv.start)} → ${hm(iv.end)}` : `${hm(iv.start)} – ${hm(iv.end)}`;
 };
@@ -1169,7 +1170,7 @@ const chipsFor = (s, st) => {
   const gap = COVER_SHIFTS.includes(st.code) && covered(s, st.code) === 0 ? `<span class="gap">${c.length ? 'Trainee only' : 'No coverage'}</span>` : '';
   if (!c.length) return gap || `<span class="muted">—</span>`;  // Day may be empty
   const extra = p => { const a = assignment(p, s), ex = a.ex, pay = ex?.kind === 'work' ? ex.pay_code : null;
-    const hrs = ex?.start_time ? `${t5(ex.start_time)}–${t5(ex.end_time)}` : '';
+    const hrs = SHOW_HOURS && ex?.start_time ? `${t5(ex.start_time)}–${t5(ex.end_time)}` : '';
     if (a.code2 && (a.code === st.code || a.code2 === st.code)) return ['Double', pay, hrs].filter(Boolean).join(' ');   // same label on both shifts
     if (otOf(p, s).includes(st.code) && a.code !== st.code) return 'OT';
     if (isTrainee(p, s)) return 'trainee';
@@ -1291,7 +1292,7 @@ function renderSchedule() {
       const edBase = (isAdmin() && !ownedByMyAdmin(p.id)) || state.me?.id === p.id;
       const trn = days.some(s => isTrainee(p, s));
       const noPat = !state.rotations.some(r => r.staff_id === p.id);
-      html += `<tr class="${state.me?.id === p.id ? 'me' : ''}"><td class="nm">${esc(p.short_name)}${trn ? ` <span class="trb" title="Training through ${md(p.trainee_until)}">Training</span>` : ''}${p.note ? `<div class="tbd note">${esc(p.note)}</div>` : noPat ? `<div class="tbd">Schedule TBD</div>` : ''}</td>` + days.map(s => {
+      html += `<tr class="${state.me?.id === p.id ? 'me' : ''}"><td class="nm">${esc(p.short_name)}${trn ? ` <span class="trb" title="Training through ${md(p.trainee_until)}">Training</span>` : ''}${p.note ? `<div class="tbd note">${esc(p.note)}</div>` : ''}${noPat ? `<div class="tbd">Schedule TBD</div>` : ''}</td>` + days.map(s => {
         const a = assignment(p, s);
         const pr = pendingFor(p, s), ed = edBase && s >= today;
         const ots = otOf(p, s);
@@ -1300,7 +1301,7 @@ function renderSchedule() {
         const otTxt = ots.length ? (a.code ? '+' + ots.map(c => c === 'N' ? 'G' : c).join('') : 'OT') : '';
         const pay = a.ex?.kind === 'work' ? a.ex.pay_code : null;
         const txt = pay && !pr ? pay : otTxt && !pr ? otTxt : pr ? esc(pr.kind === 'leave' ? pr.leave_code : (pr.shift_code === 'N' ? 'G' : pr.shift_code)) : a.leave ? esc(a.leave) : a.code && isTrainee(p, s) ? 'T' : (a.code && a.hol ? 'HO' : '');
-        const hrs = a.ex?.start_time ? `${fmt12(a.ex.start_time)}–${fmt12(a.ex.end_time)}` : '';
+        const hrs = SHOW_HOURS && a.ex?.start_time ? `${fmt12(a.ex.start_time)}–${fmt12(a.ex.end_time)}` : '';
         const tip = dbl ? `Double: ${dbl.map(c => shiftByCode(c)?.name).join(' + ')}${pay ? ' · ' + pay : ''}${hrs ? ' · ' + hrs : ''}`
           : pay ? `${shiftByCode(a.code)?.name} · ${pay}${hrs ? ' · ' + hrs : ''}`
           : ots.length ? ots.map(c => `${shiftByCode(c)?.name} OT`).join(', ') + (a.code ? ` + regular ${shiftByCode(a.code)?.name}` : '') : pr ? `Pending: ${reqWhat(pr)}` : hrs;
@@ -1325,7 +1326,7 @@ function renderSchedule() {
 
   $app.innerHTML = `
     ${DEMO ? `<div class="banner">Demo mode — schedule from the PP08–PP13 spreadsheet, today forward. Park &amp; Chang in training, schedule TBD. Changes stay on this device.</div>` : ''}
-    <div class="cards">${todayCard}${nowCard}</div>
+    <div class="cards">${todayCard}${SHOW_HOURS ? nowCard : ''}</div>
     <div class="ppnav">
       <h2>${pps.map(ppLabel).join(' – ')}<small>${range}</small></h2>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -1336,8 +1337,8 @@ function renderSchedule() {
     ${html}
     <div class="legend">
       <span><span class="sw" style="background:var(--D)"></span>Day</span>
-      <span><span class="sw" style="background:var(--S)"></span>Swing ${t5(shiftByCode('S')?.start_time)}–${t5(shiftByCode('S')?.end_time)}</span>
-      <span><span class="sw" style="background:var(--N)"></span>Grave ${t5(shiftByCode('N')?.start_time)}–${t5(shiftByCode('N')?.end_time)}</span>
+      <span><span class="sw" style="background:var(--S)"></span>Swing</span>
+      <span><span class="sw" style="background:var(--N)"></span>Grave</span>
       <span><span class="sw" style="background:linear-gradient(90deg,var(--D) 50%,var(--S) 50%)"></span>Double (two shifts) · PA = OT</span>
       <span><span class="sw" style="background:repeating-linear-gradient(135deg,#EEF0F3 0 3px,#E3E6EB 3px 6px)"></span>Leave (VC, FH, HO…)</span>
       <span><span class="sw" style="background:repeating-linear-gradient(135deg,rgba(232,150,0,.45) 0 3px,#fff 3px 6px);outline:1.5px dashed #D08A00"></span>Pending approval</span>
@@ -1414,7 +1415,7 @@ function otBlock(x, { inSheet } = {}) {
   return { html: `<div class="sl"><span class="tag ${x.code}">${esc(st.name)}</span><div style="flex:1">
       <b>${title}</b> ${status}
       ${x.gap && x.post ? `<div class="time">Leave ${x.gap.pending ? 'pending approval' : 'approved'}</div>` : ''}
-      <div class="time">${inSheet ? '' : `${DOW[dow(d)]} ${md(d)} · `}${shiftTime(d, st) || 'Day shift'}${x.capacity > 1 ? ` · ${x.capacity} positions` : ''}</div>
+      <div class="time">${inSheet ? '' : `${DOW[dow(d)]} ${md(d)} · `}${shiftTime(d, st) || esc(st.name)}${x.capacity > 1 ? ` · ${x.capacity} positions` : ''}</div>
       ${x.leavers.length ? `<div class="time">Off: ${x.leavers.map(p => `${esc(p.short_name)} (${esc(leaveCode(p))})`).join(', ')}</div>` : ''}
       ${x.assigned.length ? `<div class="time"><b>Assigned:</b> ${x.assigned.map(g => `${esc(staffById(g.staff_id)?.short_name)}${g.decided_by_name ? ` <span class="muted">(by ${esc(g.decided_by_name)})</span>` : ''}${g.self_assigned ? ' <span class="selfot">self-assigned</span>' : ''}`).join(', ')}</div>` : ''}
       ${full ? '' : `<div class="olabel" style="margin-top:8px">Sign-up list</div>${queue}`}
@@ -1490,15 +1491,15 @@ function renderRequests() {
           <div><label>Leave code</label><select data-f="leave_code">${LEAVE_CODES.map(c => `<option ${f.leave_code === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>`
         : `
           <div><label>Shift</label><select data-f="shift_code">${shifts.map(st => `<option value="${st.code}" ${f.shift_code === st.code ? 'selected' : ''}>${esc(st.name)}</option>`).join('')}</select></div>
-          <div><label>Start (optional)</label>${tmIn('data-f="start_time"', f.start_time)}</div>
-          <div><label>End (optional)</label>${tmIn('data-f="end_time"', f.end_time)}</div>`}
+          ${SHOW_HOURS ? `<div><label>Start (optional)</label>${tmIn('data-f="start_time"', f.start_time)}</div>
+          <div><label>End (optional)</label>${tmIn('data-f="end_time"', f.end_time)}</div>` : ''}`}
       </div>
       <div class="preview" id="preview">${previewHtml()}</div>
       <div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary" id="sendReq">${levelOf(state.me) >= 3 ? 'Submit' : 'Send for approval'}</button><button class="btn" id="resetReq">Clear</button></div>
     </div>
     ${(() => { const mineOT = state.otSignups.filter(g => g.staff_id === state.me.id && g.status !== 'withdrawn').sort((a, b) => b.work_date.localeCompare(a.work_date));
       return mineOT.length ? `<h3 class="sect" style="margin-top:0">My OT sign-ups</h3>${mineOT.map(g => `<div class="req"><div class="top"><div><div class="what">OT · ${esc(shiftByCode(g.shift_code)?.name)}</div>
-        <div class="days">${DOW[dow(g.work_date)]} ${md(g.work_date)} · ${shiftTime(g.work_date, shiftByCode(g.shift_code))}</div></div>
+        <div class="days">${DOW[dow(g.work_date)]} ${md(g.work_date)} · ${shiftTime(g.work_date, shiftByCode(g.shift_code)) || esc(shiftByCode(g.shift_code)?.name || '')}</div></div>
         <span class="st ${g.status === 'assigned' ? 'approved' : g.status === 'not_selected' ? 'cancelled' : 'pending'}">${g.status === 'interested' ? 'on the list' : g.status === 'not_selected' ? 'not selected' : 'assigned'}</span></div></div>`).join('')}` : ''; })()}
     <h3 class="sect" style="margin-top:0">My requests</h3>
     ${mine.length ? mine.map(r => reqCard(r, r.status === 'pending' ? `<div style="margin-top:8px"><button class="btn sm danger" data-cancelreq="${r.id}">Cancel request</button></div>` : '')).join('') : '<p class="muted">No requests yet.</p>'}`;
