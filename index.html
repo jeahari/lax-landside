@@ -114,7 +114,8 @@
   .gridwrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
   table.sch{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
   .sch th,.sch td{border-right:1px solid #E6EAF0;border-bottom:1px solid #E6EAF0;text-align:center;padding:0;height:32px;min-width:34px}
-  .sch .nm{position:sticky;left:0;z-index:2;background:#fff;text-align:left;padding:0 10px;font-weight:600;font-size:13px;min-width:96px;white-space:nowrap;box-shadow:1px 0 0 #DDE3EA}
+  .sch .nm{position:sticky;left:0;z-index:2;background:#fff;text-align:left;padding:0 10px;font-weight:600;font-size:13px;min-width:92px;width:92px;max-width:92px;white-space:nowrap;box-shadow:1px 0 0 #DDE3EA}
+  .sch tbody .nm .tbd{white-space:normal;line-height:1.15;margin-top:1px} .sch tbody .nm .trb{display:table;margin-top:2px}
   .sch thead th{background:#F7F9FB;color:var(--muted);font-weight:700;position:sticky;top:0}
   .sch thead .nm{background:#F7F9FB;z-index:3}
   .sch thead .pp{color:var(--ink);font-size:12px;letter-spacing:.3px;border-bottom:1px solid #D3DAE3;text-align:left;padding-left:10px;height:26px}
@@ -133,7 +134,7 @@
   .sch td.L{background:repeating-linear-gradient(135deg,#EEF0F3 0 4px,#E3E6EB 4px 8px);color:#3E4A5B;font-size:10px}
   .sch td.x{position:relative} .sch td.x::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:#14202E;opacity:.55}
   .trb{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;background:#FFF1D6;color:#8A5A00;border-radius:4px;padding:1px 4px;vertical-align:1px}
-  .tbd{font-size:10px;font-weight:500;color:var(--muted)}
+  .tbd{font-size:9.5px;font-weight:500;color:var(--muted)}
   .sch tr.me .nm{color:var(--navy);background:#EEF4FB}
   .sch tr.otrow td{height:30px;background:#FFFBF2;border-top:2px solid #E9C46A}
   .sch tr.otrow .nm{font-weight:800;color:#8A5A00;background:#FFF4DC;letter-spacing:.5px}
@@ -1339,7 +1340,7 @@ function renderSchedule() {
       <span><span class="sw" style="background:var(--D)"></span>Day</span>
       <span><span class="sw" style="background:var(--S)"></span>Swing</span>
       <span><span class="sw" style="background:var(--N)"></span>Grave</span>
-      <span><span class="sw" style="background:linear-gradient(90deg,var(--D) 50%,var(--S) 50%)"></span>Double (two shifts) · PA = OT</span>
+      <span><span class="sw" style="background:linear-gradient(90deg,var(--D) 50%,var(--S) 50%)"></span>Double (two shifts)</span>
       <span><span class="sw" style="background:repeating-linear-gradient(135deg,#EEF0F3 0 3px,#E3E6EB 3px 6px)"></span>Leave (VC, FH, HO…)</span>
       <span><span class="sw" style="background:repeating-linear-gradient(135deg,rgba(232,150,0,.45) 0 3px,#fff 3px 6px);outline:1.5px dashed #D08A00"></span>Pending approval</span>
       <span><span class="sw" style="background:#F59E0B"></span>OT needed (light = leave still pending)</span>
