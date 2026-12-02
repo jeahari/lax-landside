@@ -362,7 +362,10 @@
   .triproute{margin:14px 0;font-size:14px} .triproute .tline{border-left:2px dotted #9AA5B1;height:14px;margin:2px 0 2px 5px}
   .triproute .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
   .triproute .dot.a{background:#1D4F91} .triproute .dot.b{background:#137a3a}
-  .refcard{max-width:640px} .refcard h3{text-transform:none;letter-spacing:0;color:var(--navy);font-size:18px}
+  .refcard{max-width:640px}
+  .proccard{max-width:640px} .proccard a.btn{text-decoration:none} .procstep{display:flex;gap:12px;align-items:flex-start} .procstep h3{margin:2px 0 6px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--navy)}
+  .procstep p{margin:0 0 10px;font-size:14px;line-height:1.45}
+  .procn{flex:none;width:28px;height:28px;border-radius:50%;background:#1D4F91;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center} .procn.emerg{background:#C62828} .refcard h3{text-transform:none;letter-spacing:0;color:var(--navy);font-size:18px}
   .refhead{display:flex;gap:12px;align-items:center}
   .reficon{width:44px;height:44px;border-radius:10px;background:#E3EEFB;color:#1D4F91;display:flex;align-items:center;justify-content:center}
   .reficon svg{width:24px;height:24px}
@@ -690,12 +693,19 @@ const DEMO_ADV = [
 ];
 const DEMO_FAC = {
   items: [
+    {"id": "w1", "site": "WCTA", "sort_order": 1, "title": "When Landside Ops is called", "body": "OPS Base (ARCC) sends Landside Ops when LAFD refuses dispatch or doesn't respond to a fire alarm at the WCTA / APM.\n\n1. Go to the device in alarm on site. There is no CCTV for these areas.\n2. Investigate and report what you find back to CUP through OPS Base.\n3. Real fire or emergency → CUP dispatches LAFD.\n4. Not an emergency → tell M34 (CUP instrument mechanic) to reset the Fire Command Panel (FCP) at 351 World Way.\n\nConstruction gate padlock code: #### (demo)", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
+    {"id": "w2", "site": "WCTA", "sort_order": 2, "title": "What's covered and how alarms flow", "body": "Areas: P3, P3.5, P4, APM Station, Pedestrian Bridge / walkways, and unprogrammed spaces.\n\nEvery device reports to the Fire Command Panel (FCP) at 351 World Way. CUP receives the alarm on FireWorks and calls LAFD, gives the dispatch address, meets LAFD there and escorts them to the FCP. CUP also lets ARCC and APD know.\n\nLAFD finds no fire → LAFD resets the FCP. LAFD doesn't respond → CUP asks M34 to reset it.\n\nReal fire → LAWA/LAFD Emergency SOP; LAFD handles it and resets the FCP when safe.", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
+    {"id": "w3", "site": "WCTA", "sort_order": 3, "title": "During construction (Mon–Fri 4 AM–4 PM)", "body": "LINXS puts the FCP in Service Group Mode and keeps a fire watch in P3.5, the Station, unprogrammed spaces and pedestrian walkways. A fire in those areas is handled by LINXS under their own construction emergency procedure, with no CUP involvement.\n\nDuring these hours CUP only receives alarms from P3 and P4.\n\nCUP should try the LINXS contacts first before dispatching LAFD, then call OPS Base and M34.", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
+    {"id": "w4", "site": "WCTA", "sort_order": 4, "title": "Contacts", "body": "CUP Control Room · 424-646-6640\nOPS Base · 424-646-6031\nARCC · 424-646-9076\nLAFD Dispatch · 213-485-6251\nAPD · 310-646-4268\n\nLINXS (construction):\nWeekday day: Bryan Whetstone · 555-010-0113\nWeekday day: Larry Cruz · 555-010-0113\nWeekday day: Michelle Earley · 555-010-0113\nWeekday night: Everton Phillip C · 555-010-0113\nSaturday day: Jose A Garcia · 555-010-0113\nSunday, all other times, last resort: Corey McKasy · 555-010-0113", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
     { id: 'f1', site: 'RCC', sort_order: 1, title: 'Bus bypass gate locks', updated_by: 'Becker', updated_at: '2026-11-30T23:40:00Z',
       body: 'The RCC bus bypass gate locks have been corrected and the "daisy chain" system is back in effect.\n\n• Our lock: A50 key\n• SFJV lock combo (only if SFJV forgets to daisy chain): #### (demo)\n\nSFJV / Flatiron contact if needed: Juan Senteno · (555) 010-0100 (demo)' },
     { id: 'f2', site: 'RCC', sort_order: 2, title: 'Driveway flood pump', updated_by: 'Becker', updated_at: '2026-11-30T23:40:00Z',
       body: 'In heavy rain the driveway at the RCC bus yard tends to flood. There is a pump onsite that can be energized if needed.\n\n1. FIRST unroll the blue hose connected to the pump out toward the sidewalk.\n2. Turn the HAND / OFF / AUTO switch on the side of the control box (circled in the photo) to the right or the left. Either position turns the pump on.\n3. Turn the switch back to OFF when done.' },
   ],
   photos: [
+    {"id": "wp1", "item_id": "w1", "sort_order": 1, "caption": "West CTA (APM station) location · 33.944778, -118.406250", "image": "facility/wcta-location.jpg"},
+    {"id": "wp2", "item_id": "w2", "sort_order": 2, "caption": "Alarm path: all devices → FCP at 351 World Way → CUP", "image": "facility/wcta-alarm-path.jpg"},
+    {"id": "wp3", "item_id": "w2", "sort_order": 3, "caption": "Full SOP flowchart (draft) — tap to zoom", "image": "facility/wcta-flowchart.jpg"},
     { id: 'fp1', item_id: 'f2', sort_order: 1, caption: 'Pump control box by the bus-yard gate', image: 'facility/pump-site.jpg' },
     { id: 'fp2', item_id: 'f2', sort_order: 2, caption: 'HAND / OFF / AUTO switch — right or left turns the pump on', image: 'facility/pump-switch.jpg' },
   ],
@@ -754,6 +764,11 @@ const demoApi = {
     if (!this.db.contacts2) { const c0 = this.db.contacts.find(c => c.id === 'c0'); if (c0) c0.sort_order = 2;
       for (const c of [{"id": "cn0", "category": "Landside Operations", "org": "Landside Operations", "name": "TMC", "role": null, "phone": "424-646-5862", "hours": null, "notes": null, "sort_order": 1, "active": true}, {"id": "cn1", "category": "City Departments & Agencies", "org": "LADOT", "name": "ATSAC TMC", "role": "Traffic signals", "phone": "213-978-0011", "hours": "Mon–Fri 0730–1730", "notes": "Off-hours issues: LADOT Dispatch 213-485-4184", "sort_order": 100, "active": true}, {"id": "cn2", "category": "City Departments & Agencies", "org": "LADOT", "name": "Dispatch (off hours)", "role": "For ATSAC issues outside Mon–Fri 0730–1730", "phone": "213-485-4184", "hours": null, "notes": null, "sort_order": 100, "active": true}, {"id": "cn3", "category": "City Departments & Agencies", "org": "Caltrans", "name": "Dispatch", "role": null, "phone": "323-259-2352", "hours": null, "notes": null, "sort_order": 100, "active": true}, {"id": "cn4", "category": "Parking Services", "org": "ABM – CTA & VNY Parking Management", "name": "Parking Operations", "role": null, "phone": "310-646-2911", "hours": null, "notes": null, "sort_order": 100, "active": true}, {"id": "cn5", "category": "Parking Services", "org": "LAZ – LAX Transportation Shuttles", "name": "LAXit Lot MOD", "role": "Manager on duty – LAXit lot", "phone": "310-948-5615", "hours": null, "notes": null, "sort_order": 100, "active": true}, {"id": "cn6", "category": "Parking Services", "org": "LAZ – LAX Transportation Shuttles", "name": "LAXit Shuttle MOD", "role": "Manager on duty – LAXit shuttles", "phone": "310-486-8608", "hours": null, "notes": null, "sort_order": 100, "active": true}, {"id": "cn7", "category": "Parking Services", "org": "LAZ – LAX Transportation Shuttles", "name": "Lot E Dispatch", "role": null, "phone": "310-486-8334", "hours": null, "notes": null, "sort_order": 100, "active": true}, {"id": "cn8", "category": "Parking Services", "org": "LAZ – LAX Transportation Shuttles", "name": "ADA Shuttle", "role": "LAX ADA shuttle", "phone": "424-646-5020", "hours": null, "notes": null, "sort_order": 100, "active": true}]) if (!this.db.contacts.some(x => x.org === c.org && x.name === c.name)) this.db.contacts.push(c);
       this.db.contacts2 = true; this.save(); }
+    if (!this.db.contacts3) { for (const c of [
+        { id: 'dwp1', category: 'City Departments & Agencies', org: 'LADWP', name: 'Dispatch', role: 'Direct number', phone: '213-367-6821', active: true },
+        { id: 'dwp2', category: 'City Departments & Agencies', org: 'LADWP', name: 'Rene Rodriguez', role: 'Field Supervisor', phone: '555-010-0199', hours: '24/7', notes: 'Said to call him anytime we have an issue. (demo number)', active: true }])
+        if (!this.db.contacts.some(x => x.org === c.org && x.name === c.name)) this.db.contacts.push(c);
+      this.db.contacts3 = true; this.save(); }
     try { this.who = localStorage.getItem('landside-demo-user-v11'); } catch {}
     state.loggedIn = true;
   },
@@ -910,6 +925,7 @@ const demoApi = {
   async advDelete(id) { this.db.adv = this.db.adv.filter(x => x.id !== id); this.save(); },
   async loadFacility() {
     this.db.facItems ||= DEMO_FAC.items.map(x => ({ ...x })); this.db.facPhotos ||= DEMO_FAC.photos.map(x => ({ ...x }));
+    if (!this.db.facItems.some(x => x.site === 'WCTA')) { this.db.facItems.push(...DEMO_FAC.items.filter(x => x.site === 'WCTA').map(x => ({ ...x }))); this.db.facPhotos.push(...DEMO_FAC.photos.filter(x => x.id.startsWith('wp')).map(x => ({ ...x }))); this.save(); }
     state.facItems = structuredClone(this.db.facItems); state.facPhotos = this.db.facPhotos.map(({ image, ...m }) => m); },
   async facPhoto(id) { return this.db.facPhotos.find(x => x.id === id)?.image; },
   async facSave(it) { if (!isAdmin()) throw new Error('Only admin logins can edit facility notes');
@@ -1218,7 +1234,7 @@ function navGroups() {
     { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ['vlog', 'Log'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
     { key: 'phone', label: 'Phone numbers', short: 'Phone', icon: 'phone', n: nRev, subs: [['contacts', 'Phone numbers'], ['cedit', 'Edit'],
         ...(isAdmin() ? [['creview', `Review${badge(nRev)}`]] : [])] },
-    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', n: nAdv, showSubs: true, subs: [['adv', `Advisories${badge(nAdv)}`], ['rcc', 'RCC facility'], ...REPORTS.map(r => [r.key, r.label])] },
+    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', n: nAdv, showSubs: true, subs: [['adv', `Advisories${badge(nAdv)}`], ['rcc', 'RCC facility'], ['wcta', 'WCTA fire alarm'], ...REPORTS.map(r => [r.key, r.label])] },
     { key: 'chat', label: 'Chat', icon: 'chat', n: nChat, subs: [['chat', 'Chat']] },
     { key: 'acct', label: 'Account', icon: 'account', subs: [['account', 'Account']] },
   ];
@@ -1724,6 +1740,7 @@ const SITREP_URL = 'https://app.powerbi.com/groups/me/apps/8404e238-ed69-4fa3-aa
 // Power BI reports shown under Reference. Add one line per report:
 //   key (sub-tab id), label, url = the address bar link from Power BI.
 const REPORTS = [
+  { key: 'signal', label: 'Traffic Signal Issues', proc: true, url: 'https://myla311.lacity.gov/s/report-issue?c__IssueTypeId=gg7k2g%2Fu4dOFi%2BmQ%2FfubSFFsbbz1bXEyQbEOEnaKkzfixhaHiyL1xCj3Zj%2B5AxWY&c__IsPortalUser=true' },
   { key: 'sitrep', label: 'Landside SITREP', url: SITREP_URL },
   { key: 'trip', label: 'Upper Level Trip Time', link: true, note: 'Google Maps · live drive time with traffic',
     from: '10260 S Sepulveda Blvd (Upper Level entrance)', to: '802 World Way',
@@ -1736,6 +1753,18 @@ const pbiEmbed = url => { const m = url.match(/apps\/([^/]+)\/reports\/([^/?]+)(
   return m ? `https://app.powerbi.com/reportEmbed?reportId=${m[2]}&appId=${m[1]}${m[3] ? '&pageName=' + m[3] : ''}&autoAuth=true` : url; };
 function renderReport() {
   const r = REPORTS.find(x => x.key === state.tab) || REPORTS[0], open = r.web ? r.url : r.url.split('?')[0];
+  if (r.proc) {     // LADOT traffic signal reporting procedure (from Simon Wallwork, 9/23/2026)
+    $app.innerHTML = `<div class="fachead"><div><h2>Traffic Signal Issues</h2><div class="muted" style="font-size:13px">How to report a signal outage or problem to LADOT</div></div></div>
+      <div class="card proccard"><div class="procstep"><span class="procn emerg">1</span><div><h3>Emergency or safety concern</h3>
+          <p>Call the <b>LADOT Communications Division</b> (24/7). Dispatch radios it to their units right away; calls are prioritized by LADOT.</p>
+          <a class="btn primary call" href="tel:8183744823">${ICON.phone}(818) 374-4823</a></div></div></div>
+      <div class="card proccard"><div class="procstep"><span class="procn">2</span><div><h3>Non-emergency maintenance</h3>
+          <p>Submit a work ticket on <b>MyLA311</b>. Response is slow: LADOT gets these 1–10 days later, after they go through engineering.</p>
+          <a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Submit a MyLA311 work ticket ↗</a>
+          <p class="muted" style="font-size:12px;margin:8px 0 0">If the form doesn't open, go to myla311.lacity.gov and report a traffic signal issue.</p></div></div></div>
+      <p class="muted" style="font-size:12px;margin:8px 2px">Procedure from Simon Wallwork, 9/23/2026.</p>`;
+    return;
+  }
   if (r.link) {     // a site that can't be shown inside the app: open it directly
     $app.innerHTML = `<div class="card refcard">
         <div class="refhead"><div class="reficon">${ICON.vehicles}</div>
@@ -1975,7 +2004,7 @@ function searchIndex() {
     add('Phone numbers', c.name, [c.org, c.role, c.phone, c.phone2].filter(Boolean).join(' · '), `data-tab="contacts" data-sq="${esc(c.name)}"`,
       [c.name, c.org, c.role, c.category, c.phone, c.phone2, c.email, c.notes, (c.phone || '').replace(/\D/g, ''), (c.phone2 || '').replace(/\D/g, '')].join(' '));
   for (const f of state.facItems || [])
-    add('RCC facility', f.title, (f.body || '').split('\n').find(l => l.trim()) || '', `data-tab="rcc"`, `${f.title} ${f.body} ${(f.body || '').replace(/\D/g, ' ')} rcc facility`);
+    add(FAC_SITES[facSiteTab(f.site)].title, f.title, (f.body || '').split('\n').find(l => l.trim()) || '', `data-tab="${facSiteTab(f.site)}"`, `${f.title} ${f.body} ${(f.body || '').replace(/\D/g, ' ')} ${f.site} facility fire alarm`);
   for (const a of state.adv || [])
     add('Advisories', a.title, [a.category, a.when_text].filter(Boolean).join(' · '), `data-adv="${a.id}"`, `${a.title} ${a.category} ${a.when_text || ''} ${a.note || ''} ${a.file_name || ''}`);
   for (const v of state.vehicles || [])
@@ -2131,17 +2160,21 @@ async function advPick(f) {
 // ---------- Facility management ---------------------------------------
 const facImg = {};   // photo cache so the 1-minute refresh doesn't re-download pictures
 const facBody = t => esc(t).replace(/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g, (m, a, b, c) => `<a href="tel:${a}${b}${c}">${m}</a>`);
+const FAC_SITES = { rcc: { site: 'RCC', title: 'RCC', sub: 'Facility management' },
+  wcta: { site: 'WCTA', title: 'WCTA fire alarm', sub: 'APM / WCTA Fire Alarm SOP — short summary (Draft Rev 1, 9/12/2025)' } };
+const facSiteTab = site => Object.keys(FAC_SITES).find(k => FAC_SITES[k].site === site) || 'rcc';
 function renderRCC() {
   if (!state.facItems) { $app.innerHTML = '<p class="muted">Loading…</p>';
-    api.loadFacility().then(() => { if (state.tab === 'rcc') render(); }).catch(e => toast(e.message, true)); return; }
-  const adm = isAdmin(), items = state.facItems.filter(i => i.site === 'RCC').sort((a, b) => a.sort_order - b.sort_order);
+    api.loadFacility().then(() => { if (FAC_SITES[state.tab]) render(); }).catch(e => toast(e.message, true)); return; }
+  const fs = FAC_SITES[state.tab] || FAC_SITES.rcc; state.facSite = fs.site;
+  const adm = isAdmin(), items = state.facItems.filter(i => i.site === fs.site).sort((a, b) => a.sort_order - b.sort_order);
   const when = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`; };
   const card = it => { const ph = (state.facPhotos || []).filter(x => x.item_id === it.id).sort((a, b) => a.sort_order - b.sort_order);
     return `<div class="card faccard"><div class="facttl"><h3>${esc(it.title)}</h3>${adm ? `<button class="btn sm" data-facedit="${it.id}">Edit</button>` : ''}</div>
       <div class="facbody">${facBody(it.body)}</div>
       ${ph.length ? `<div class="facphotos">${ph.map(x => `<button class="facth" data-facph="${x.id}"><img data-fid="${x.id}" alt="${esc(x.caption || '')}"><span>${esc(x.caption || '')}</span></button>`).join('')}</div>` : ''}
       <div class="muted facupd">Updated ${when(it.updated_at)}${it.updated_by ? ` · ${esc(it.updated_by)}` : ''}</div></div>`; };
-  $app.innerHTML = `<div class="fachead"><div><h2>RCC</h2><div class="muted" style="font-size:13px">Facility management</div></div>${adm ? '<button class="btn primary sm" data-facedit="">+ Add note</button>' : ''}</div>
+  $app.innerHTML = `<div class="fachead"><div><h2>${esc(fs.title)}</h2><div class="muted" style="font-size:13px">${esc(fs.sub)}</div></div>${adm ? '<button class="btn primary sm" data-facedit="">+ Add note</button>' : ''}</div>
     <p class="muted facwarn">Internal use only. Lock combinations and contacts stay inside the group.</p>
     ${state.facMissing ? '<div class="card"><p class="muted" style="margin:0">Facility notes are not set up yet. An admin needs to run the facility SQL step in Supabase.</p></div>' : ''}
     ${items.length ? items.map(card).join('') : state.facMissing ? '' : '<p class="muted">No notes yet.</p>'}`;
@@ -2161,7 +2194,7 @@ async function openFacPhoto(id) {
 }
 function openFacEdit(id) {
   const it = id ? state.facItems.find(x => x.id === id) : null, ph = id ? (state.facPhotos || []).filter(x => x.item_id === id).sort((a, b) => a.sort_order - b.sort_order) : [];
-  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet facsheet"><h3>${it ? 'Edit note' : 'Add RCC note'}</h3>
+  $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet facsheet"><h3>${it ? 'Edit note' : `Add ${esc(FAC_SITES[facSiteTab(state.facSite)].title)} note`}</h3>
     <div class="f"><label>Title</label><input id="facT" maxlength="120" value="${esc(it?.title || '')}" placeholder="e.g. Bus bypass gate locks"></div>
     <div class="f"><label>Details</label><textarea id="facB" rows="9" maxlength="4000" placeholder="What the group needs to know. Phone numbers become tap-to-call.">${esc(it?.body || '')}</textarea></div>
     ${it ? `<div class="f"><label>Photos</label>${ph.length ? `<ul class="facplist">${ph.map(x => `<li><span>${esc(x.caption || 'Photo')}</span><button class="btn sm danger" data-facphdel="${x.id}">Remove</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0 0 6px">No photos yet.</p>'}
@@ -2567,7 +2600,7 @@ function render() {
   $auth.hidden = true; $auth.innerHTML = ''; $shell.hidden = false;
   document.getElementById('appfoot').innerHTML = DISCLAIMER;
   renderTabs();
-  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, adv: renderAdv, otrank: renderOTRank, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
+  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, wcta: renderRCC, adv: renderAdv, otrank: renderOTRank, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
 }
 async function refresh() {
   try { await api.load(); if (state.tab === 'admin') await api.loadLog(); } catch (e) { toast(e.message, true); }
@@ -2607,7 +2640,7 @@ document.addEventListener('click', async e => {
       if (d.facedit !== undefined) return openFacEdit(d.facedit);
       if (d.facsave !== undefined) { const title = document.getElementById('facT').value.trim(), body = document.getElementById('facB').value.trim();
         if (!title) return toast('Give the note a title.', true);
-        let nid; const ok = await run(async () => { nid = await api.facSave({ ...(d.facsave ? { id: d.facsave } : {}), title, body }); await api.loadFacility(); }, 'Saved');
+        let nid; const ok = await run(async () => { nid = await api.facSave({ ...(d.facsave ? { id: d.facsave } : { site: state.facSite || 'RCC' }), title, body }); await api.loadFacility(); }, 'Saved');
         if (ok) { if (d.facsave) $modal.innerHTML = ''; else openFacEdit(nid); } return; }
       if (d.facdel) { if (!confirm('Delete this note and its photos? This cannot be undone.')) return;
         $modal.innerHTML = ''; return run(async () => { await api.facDelete(d.facdel); await api.loadFacility(); }, 'Note deleted'); }
