@@ -696,7 +696,7 @@ const DEMO_FAC = {
     {"id": "w1", "site": "WCTA", "sort_order": 1, "title": "When Landside Ops is called", "body": "OPS Base (ARCC) sends Landside Ops when LAFD refuses dispatch or doesn't respond to a fire alarm at the WCTA / APM.\n\n1. Go to the device in alarm on site. There is no CCTV for these areas.\n2. Investigate and report what you find back to CUP through OPS Base.\n3. Real fire or emergency → CUP dispatches LAFD.\n4. Not an emergency → tell M34 (CUP instrument mechanic) to reset the Fire Command Panel (FCP) at 351 World Way.\n\nConstruction gate padlock code: #### (demo)", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
     {"id": "w2", "site": "WCTA", "sort_order": 2, "title": "What's covered and how alarms flow", "body": "Areas: P3, P3.5, P4, APM Station, Pedestrian Bridge / walkways, and unprogrammed spaces.\n\nEvery device reports to the Fire Command Panel (FCP) at 351 World Way. CUP receives the alarm on FireWorks and calls LAFD, gives the dispatch address, meets LAFD there and escorts them to the FCP. CUP also lets ARCC and APD know.\n\nLAFD finds no fire → LAFD resets the FCP. LAFD doesn't respond → CUP asks M34 to reset it.\n\nReal fire → LAWA/LAFD Emergency SOP; LAFD handles it and resets the FCP when safe.", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
     {"id": "w3", "site": "WCTA", "sort_order": 3, "title": "During construction (Mon–Fri 4 AM–4 PM)", "body": "LINXS puts the FCP in Service Group Mode and keeps a fire watch in P3.5, the Station, unprogrammed spaces and pedestrian walkways. A fire in those areas is handled by LINXS under their own construction emergency procedure, with no CUP involvement.\n\nDuring these hours CUP only receives alarms from P3 and P4.\n\nCUP should try the LINXS contacts first before dispatching LAFD, then call OPS Base and M34.", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
-    {"id": "w4", "site": "WCTA", "sort_order": 4, "title": "Contacts", "body": "CUP Control Room · 424-646-6640\nOPS Base · 424-646-6031\nARCC · 424-646-9076\nLAFD Dispatch · 213-485-6251\nAPD · 310-646-4268\n\nLINXS (construction):\nWeekday day: Bryan Whetstone · 555-010-0113\nWeekday day: Larry Cruz · 555-010-0113\nWeekday day: Michelle Earley · 555-010-0113\nWeekday night: Everton Phillip C · 555-010-0113\nSaturday day: Jose A Garcia · 555-010-0113\nSunday, all other times, last resort: Corey McKasy · 555-010-0113", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
+    {"id": "w4", "site": "WCTA", "sort_order": 4, "title": "Contacts", "body": "CUP Control Room · 424-646-6640\nOPS Base · 424-646-6031\nARCC · 424-646-9076\nLAFD Dispatch · 213-485-6251\nAPD · 310-646-4268\n\nLINXS (updated 7/15/2026 by Cheryl Hale; call MSF CCF first):\nWeekday day: MSF CCF · 555-010-0150\nWeekday day: Michael Boykin · 555-010-0150\nWeekday night: MSF CCF · 555-010-0150\nWeekday night: Anthony Bracket · 555-010-0150\nSaturday day: MSF CCF · 555-010-0150\nSaturday day: Brian Whetstone · 555-010-0150\nSaturday day: Brandon Burton · 555-010-0150\nSunday, all other times, last resort: MSF CCF · 555-010-0150\nSunday, all other times, last resort: Brandon Burton · 555-010-0150\n\nSOP update owner: Cheryl Hale, Director of Maintenance · 424-646-6645", "updated_by": "Fewel (7/15/26 update)", "updated_at": "2026-12-02T23:40:00Z"},
     { id: 'f1', site: 'RCC', sort_order: 1, title: 'Bus bypass gate locks', updated_by: 'Becker', updated_at: '2026-11-30T23:40:00Z',
       body: 'The RCC bus bypass gate locks have been corrected and the "daisy chain" system is back in effect.\n\n• Our lock: A50 key\n• SFJV lock combo (only if SFJV forgets to daisy chain): #### (demo)\n\nSFJV / Flatiron contact if needed: Juan Senteno · (555) 010-0100 (demo)' },
     { id: 'f2', site: 'RCC', sort_order: 2, title: 'Driveway flood pump', updated_by: 'Becker', updated_at: '2026-11-30T23:40:00Z',
@@ -769,6 +769,11 @@ const demoApi = {
         { id: 'dwp2', category: 'City Departments & Agencies', org: 'LADWP', name: 'Rene Rodriguez', role: 'Field Supervisor', phone: '555-010-0199', hours: '24/7', notes: 'Said to call him anytime we have an issue. (demo number)', active: true }])
         if (!this.db.contacts.some(x => x.org === c.org && x.name === c.name)) this.db.contacts.push(c);
       this.db.contacts3 = true; this.save(); }
+    if (!this.db.contacts4) { for (const c of [
+        { id: 'inc1', category: 'Airport Operations', org: 'LAWA', name: 'Incident Desk', phone: '424-646-9076', active: true },
+        { id: 'tow1', category: 'Towing', org: "Bruffy's Tow", name: "Bruffy's Tow", role: 'APD impound · towing services', phone: '310-395-0084', address: '11101 Hindry Ave, Los Angeles, CA 90045', active: true }])
+        if (!this.db.contacts.some(x => x.org === c.org && x.name === c.name)) this.db.contacts.push(c);
+      this.db.contacts4 = true; this.save(); }
     try { this.who = localStorage.getItem('landside-demo-user-v11'); } catch {}
     state.loggedIn = true;
   },
@@ -925,6 +930,7 @@ const demoApi = {
   async advDelete(id) { this.db.adv = this.db.adv.filter(x => x.id !== id); this.save(); },
   async loadFacility() {
     this.db.facItems ||= DEMO_FAC.items.map(x => ({ ...x })); this.db.facPhotos ||= DEMO_FAC.photos.map(x => ({ ...x }));
+    if (!this.db.wcta2) { const w = this.db.facItems.find(x => x.id === 'w4'); const src = DEMO_FAC.items.find(x => x.id === 'w4'); if (w && src) Object.assign(w, { body: src.body, updated_by: src.updated_by }); this.db.wcta2 = true; }
     if (!this.db.facItems.some(x => x.site === 'WCTA')) { this.db.facItems.push(...DEMO_FAC.items.filter(x => x.site === 'WCTA').map(x => ({ ...x }))); this.db.facPhotos.push(...DEMO_FAC.photos.filter(x => x.id.startsWith('wp')).map(x => ({ ...x }))); this.save(); }
     state.facItems = structuredClone(this.db.facItems); state.facPhotos = this.db.facPhotos.map(({ image, ...m }) => m); },
   async facPhoto(id) { return this.db.facPhotos.find(x => x.id === id)?.image; },
@@ -1800,7 +1806,9 @@ const CPH = { category: 'e.g. Parking Services', org: 'e.g. ABM – Employee Lot
 const CSECTIONS = ['Airport Operations', 'City Departments & Agencies', 'FlyAway Bus', 'Hotel Shuttles', 'Parking Services', 'Rental Cars', 'Taxi', 'Towing', 'Transportation Network (Uber/Lyft)'];
 const cleanContact = d => { const o = {}; for (const k of CFIELDS) { let v = String(d?.[k] ?? '').trim(); if (k === 'email') v = v.toLowerCase(); if (v) o[k] = v; } return o; };
 const telHref = n => 'tel:' + String(n).replace(/[^0-9+]/g, '');
-const CNOTICE = `<div class="cnotice"><b>Internal use only.</b> These names, numbers and maps are for LAX Landside Operations staff.
+// LAWA numbers show as their short extension: (424) 646-5862 → 6-5862. The link still dials the full number.
+const shortPhone = n => { const d = String(n ?? '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 && d.startsWith('424646') ? `6-${d.slice(6)}` : String(n ?? ''); };
+const CNOTICE = `<div class="cnotice"><b>Internal use only.</b> These names, numbers and maps are for LAX Landside Operations staff. LAWA numbers are shown as extensions: 6-xxxx = (424) 646-xxxx.
   Do not share them with the public or anyone outside the group.</div>`;
 function renderContacts() {
   const q = (state.cq || '').toLowerCase().trim(), orgs = state.contactOrgs || [], maps = state.contactMaps || [];
@@ -1813,7 +1821,7 @@ function renderContacts() {
   for (const o of orgs) if (orgHit(o) || (state.contacts || []).some(c => c.org === o.name && hit(c))) node(o.category, o.name);
   for (const c of state.contacts || []) if (c.org !== TEAM && (hit(c) || orgs.some(o => o.name === c.org && orgHit(o)))) node(c.category || orgs.find(o => o.name === c.org)?.category, c.org).people.push(c);
   const cats = Object.keys(tree).sort((a, b) => a === 'Other' ? 1 : b === 'Other' ? -1 : a.localeCompare(b));
-  const call = (n, label) => `<a class="btn call" href="${telHref(n)}">${ICON.phone}${label ? `<small>${label}</small>` : ''}${esc(n)}</a>`;
+  const call = (n, label) => `<a class="btn call" href="${telHref(n)}">${ICON.phone}${label ? `<small>${label}</small>` : ''}${esc(shortPhone(n))}</a>`;
   const person = c => `<div class="crow">
       <div class="cmain"><div class="cname">${esc(c.name)}</div>${c.role ? `<div class="muted">${esc(c.role)}</div>` : ''}
         ${c.hours ? `<div class="chours">${esc(c.hours)}</div>` : ''}${c.address ? `<div class="cnote">${esc(c.address)}</div>` : ''}
@@ -2159,7 +2167,7 @@ async function advPick(f) {
 
 // ---------- Facility management ---------------------------------------
 const facImg = {};   // photo cache so the 1-minute refresh doesn't re-download pictures
-const facBody = t => esc(t).replace(/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g, (m, a, b, c) => `<a href="tel:${a}${b}${c}">${m}</a>`);
+const facBody = t => esc(t).replace(/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g, (m, a, b, c) => `<a href="tel:${a}${b}${c}">${esc(shortPhone(m))}</a>`);
 const FAC_SITES = { rcc: { site: 'RCC', title: 'RCC', sub: 'Facility management' },
   wcta: { site: 'WCTA', title: 'WCTA fire alarm', sub: 'APM / WCTA Fire Alarm SOP — short summary (Draft Rev 1, 9/12/2025)' } };
 const facSiteTab = site => Object.keys(FAC_SITES).find(k => FAC_SITES[k].site === site) || 'rcc';
