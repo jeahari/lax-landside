@@ -260,6 +260,12 @@
   .gitem b{display:block;font-size:14px;color:var(--navy)} .gitem span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px} .gitem mark{background:#FFF1A8;color:inherit;padding:0}
   .backup{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap} .backup.due{border-color:#E0A800;background:#FFFBEA}
   @media (max-width:699px){ #openSearch span{display:none} }
+  .refgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-bottom:14px}
+  .reftile{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;text-decoration:none;width:100%}
+  .reftile:hover{border-color:#9AA5B1} .refic{flex:none;width:36px;height:36px;border-radius:10px;background:#EEF4FF;color:var(--navy);display:flex;align-items:center;justify-content:center}
+  .refic svg{width:20px;height:20px} .reftx{flex:1;min-width:0;display:flex;flex-direction:column} .reftx b{font-size:15px;color:var(--navy)} .reftx small{font-size:12.5px;color:var(--muted)}
+  .refgo{color:var(--muted);font-size:20px}
+  .refback{display:flex;align-items:center;gap:10px} .refback span{font-weight:700;color:var(--navy)}
   .advlist{display:flex;flex-direction:column;gap:10px}
   .advcard{display:flex;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font:inherit;color:inherit;width:100%}
   .advcard:hover{border-color:#9AA5B1}
@@ -1235,13 +1241,12 @@ function navGroups() {
   const g = [
     { key: 'sched', label: 'Schedule', icon: 'schedule', n: nAppr, subs: [['schedule', 'Schedule'],
         ...(state.me ? [['requests', 'My requests']] : []),
-        ['otrank', 'OT ranking'],
         ...(isApprover() ? [['approvals', `Time approval${badge(nAppr)}`]] : []),
         ['log', 'Log'], ...(isAdmin() ? [['admin', 'Admin']] : [])] },
     { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ['vlog', 'Log'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
     { key: 'phone', label: 'Phone numbers', short: 'Phone', icon: 'phone', n: nRev, subs: [['contacts', 'Phone numbers'], ['cedit', 'Edit'],
         ...(isAdmin() ? [['creview', `Review${badge(nRev)}`]] : [])] },
-    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', n: nAdv, showSubs: true, subs: [['adv', `Advisories${badge(nAdv)}`], ['rcc', 'RCC facility'], ['wcta', 'WCTA fire alarm'], ...REPORTS.map(r => [r.key, r.label])] },
+    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', n: nAdv, showSubs: true, subs: [['refhome', 'Reference'], ['adv', 'Advisories'], ['rcc', 'RCC facility'], ['wcta', 'WCTA fire alarm'], ...REPORTS.map(r => [r.key, r.label])] },
     { key: 'chat', label: 'Chat', icon: 'chat', n: nChat, subs: [['chat', 'Chat']] },
     { key: 'acct', label: 'Account', icon: 'account', subs: [['account', 'Account']] },
   ];
@@ -1253,16 +1258,22 @@ function renderTabs() {
   const cur = groups.find(x => x.subs.some(sb => sb[0] === state.tab));
   (state.lastSub ||= {})[cur.key] = state.tab;
   document.getElementById('tabs').innerHTML = groups.map(x => {
-    const go = x.subs.some(sb => sb[0] === state.lastSub[x.key]) ? state.lastSub[x.key] : x.subs[0][0];
+    const go = x.key === 'ref' ? 'refhome' : x.subs.some(sb => sb[0] === state.lastSub[x.key]) ? state.lastSub[x.key] : x.subs[0][0];
     const l = x.short ? `<i class="lg">${x.label}</i><i class="sh">${x.short}</i>` : x.label;
     return `<button data-tab="${x === cur ? x.subs[0][0] : go}" class="${x === cur ? 'on' : ''}">${ICON[x.icon]}<span>${l}${x.n ? `<span class="badge">${x.n}</span>` : ''}</span></button>`;
   }).join('');
   const st = document.getElementById('subtabs');
+  if (cur.key === 'ref') {      // Reference: a menu page, then a simple back bar on each page
+    const here = cur.subs.find(sb => sb[0] === state.tab);
+    st.hidden = state.tab === 'refhome';
+    st.innerHTML = state.tab === 'refhome' ? '' : `<div class="in refback"><button data-tab="refhome">‹ Reference</button><span>${esc(here?.[1] || '')}</span></div>`;
+  } else {
   const showSubs = cur.subs.length > 1 || cur.showSubs;
   st.hidden = !showSubs;
   st.innerHTML = !showSubs ? '' : `<div class="in">${cur.subs.map(([k, l]) => { const lk = REPORTS.find(r => r.key === k && r.link);
       return lk ? `<a href="${esc(lk.url)}" target="_blank" rel="noopener" title="Opens in ${lk.btn ? 'your browser' : 'Google Maps'}">${l} <span class="ext">↗</span></a>`
                 : `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}</button>`; }).join('')}</div>`;
+  }
   const name = state.me?.full_name || (isAdmin() ? state.adminLabel || 'Landside Admin' : '');
   document.getElementById('who').innerHTML = `<div class="uname">${esc(name)}<small>${esc(roleText())}</small></div>
     <div class="avatar" title="${esc(name)}">${esc(initials(name || '?'))}</div>
@@ -2095,6 +2106,25 @@ function advGuess(lines) {
     const d = m[2] ? +m[2] : new Date(y, mo + 1, 0).getDate(); until = `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
   return { title: title.slice(0, 200), when_text: when.slice(0, 160), category: cat, show_until: until };
 }
+const REF_MENU = [
+  { group: 'Notices', items: [{ tab: 'adv', title: 'Advisories', sub: 'Closures, construction and event notices', icon: 'ref' }] },
+  { group: 'Sites & procedures', items: [
+    { tab: 'rcc', title: 'RCC facility', sub: 'Bus bypass gate locks, flood pump', icon: 'facility' },
+    { tab: 'wcta', title: 'WCTA fire alarm', sub: 'What to do, contacts, maps', icon: 'facility' },
+    { tab: 'signal', title: 'Traffic signal issues', sub: 'Reporting to LADOT', icon: 'phone' } ] },
+  { group: 'Live tools', items: [
+    { tab: 'sitrep', title: 'Landside SITREP', sub: 'Power BI report', icon: 'ref' },
+    { link: 'trip', title: 'Upper Level trip time', sub: 'Opens Google Maps', icon: 'vehicles' },
+    { link: 'parkmap', title: 'Parking status map', sub: 'Opens flylax.com', icon: 'vehicles' } ] },
+];
+function renderRefHome() {
+  const n = advUnread();
+  $app.innerHTML = `<h2 style="margin:4px 0 12px">Reference</h2>${REF_MENU.map(g => `<h3 class="sect">${g.group}</h3><div class="refgrid">${g.items.map(it => {
+      const inner = `<span class="refic">${ICON[it.icon] || ''}</span><span class="reftx"><b>${esc(it.title)}${it.tab === 'adv' && n ? ` <span class="badge">${n}</span>` : ''}</b><small>${esc(it.sub)}</small></span><span class="refgo">${it.link ? '↗' : '›'}</span>`;
+      const r = it.link && REPORTS.find(x => x.key === it.link);
+      return r ? `<a class="reftile" href="${esc(r.url)}" target="_blank" rel="noopener">${inner}</a>` : `<button class="reftile" data-tab="${it.tab}">${inner}</button>`;
+    }).join('')}</div>`).join('')}`;
+}
 function renderAdv() {
   const adm = isAdmin(), list = state.adv || [], seen = state.advPrevSeen ?? advSeen();
   const cur = list.filter(advCurrent), past = list.filter(a => !advCurrent(a));
@@ -2613,7 +2643,7 @@ function render() {
   $auth.hidden = true; $auth.innerHTML = ''; $shell.hidden = false;
   document.getElementById('appfoot').innerHTML = DISCLAIMER;
   renderTabs();
-  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, wcta: renderRCC, adv: renderAdv, otrank: renderOTRank, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
+  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, wcta: renderRCC, refhome: renderRefHome, adv: renderAdv, otrank: renderOTRank, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
 }
 async function refresh() {
   try { await api.load(); if (state.tab === 'admin') await api.loadLog(); } catch (e) { toast(e.message, true); }
