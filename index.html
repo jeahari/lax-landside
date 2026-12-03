@@ -696,7 +696,7 @@ const DEMO_FAC = {
     {"id": "w1", "site": "WCTA", "sort_order": 1, "title": "When Landside Ops is called", "body": "OPS Base (ARCC) sends Landside Ops when LAFD refuses dispatch or doesn't respond to a fire alarm at the WCTA / APM.\n\n1. Go to the device in alarm on site. There is no CCTV for these areas.\n2. Investigate and report what you find back to CUP through OPS Base.\n3. Real fire or emergency → CUP dispatches LAFD.\n4. Not an emergency → tell M34 (CUP instrument mechanic) to reset the Fire Command Panel (FCP) at 351 World Way.\n\nConstruction gate padlock code: #### (demo)", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
     {"id": "w2", "site": "WCTA", "sort_order": 2, "title": "What's covered and how alarms flow", "body": "Areas: P3, P3.5, P4, APM Station, Pedestrian Bridge / walkways, and unprogrammed spaces.\n\nEvery device reports to the Fire Command Panel (FCP) at 351 World Way. CUP receives the alarm on FireWorks and calls LAFD, gives the dispatch address, meets LAFD there and escorts them to the FCP. CUP also lets ARCC and APD know.\n\nLAFD finds no fire → LAFD resets the FCP. LAFD doesn't respond → CUP asks M34 to reset it.\n\nReal fire → LAWA/LAFD Emergency SOP; LAFD handles it and resets the FCP when safe.", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
     {"id": "w3", "site": "WCTA", "sort_order": 3, "title": "During construction (Mon–Fri 4 AM–4 PM)", "body": "LINXS puts the FCP in Service Group Mode and keeps a fire watch in P3.5, the Station, unprogrammed spaces and pedestrian walkways. A fire in those areas is handled by LINXS under their own construction emergency procedure, with no CUP involvement.\n\nDuring these hours CUP only receives alarms from P3 and P4.\n\nCUP should try the LINXS contacts first before dispatching LAFD, then call OPS Base and M34.", "updated_by": "Fire Alarm SOP Rev 1", "updated_at": "2026-12-02T23:40:00Z"},
-    {"id": "w4", "site": "WCTA", "sort_order": 4, "title": "Contacts", "body": "CUP Control Room · 424-646-6640\nOPS Base · 424-646-6031\nARCC · 424-646-9076\nLAFD Dispatch · 213-485-6251\nAPD · 310-646-4268\n\nLINXS (updated 7/15/2026 by Cheryl Hale; call MSF CCF first):\nWeekday day: MSF CCF · 555-010-0150\nWeekday day: Michael Boykin · 555-010-0150\nWeekday night: MSF CCF · 555-010-0150\nWeekday night: Anthony Bracket · 555-010-0150\nSaturday day: MSF CCF · 555-010-0150\nSaturday day: Brian Whetstone · 555-010-0150\nSaturday day: Brandon Burton · 555-010-0150\nSunday, all other times, last resort: MSF CCF · 555-010-0150\nSunday, all other times, last resort: Brandon Burton · 555-010-0150\n\nSOP update owner: Cheryl Hale, Director of Maintenance · 424-646-6645", "updated_by": "Fewel (7/15/26 update)", "updated_at": "2026-12-02T23:40:00Z"},
+    {"id": "w4", "site": "WCTA", "sort_order": 4, "title": "Contacts", "body": "CUP Control Room · 424-646-6640\nOPS Base · 424-646-6031\nIncident Desk · 424-646-9076\nLAFD Dispatch · 213-485-6251\nAPD · 310-646-4268\n\nLINXS (updated 7/15/2026 by Cheryl Hale; call MSF CCF first):\nWeekday day: MSF CCF · 555-010-0150\nWeekday day: Michael Boykin · 555-010-0150\nWeekday night: MSF CCF · 555-010-0150\nWeekday night: Anthony Bracket · 555-010-0150\nSaturday day: MSF CCF · 555-010-0150\nSaturday day: Brian Whetstone · 555-010-0150\nSaturday day: Brandon Burton · 555-010-0150\nSunday, all other times, last resort: MSF CCF · 555-010-0150\nSunday, all other times, last resort: Brandon Burton · 555-010-0150\n\nSOP update owner: Cheryl Hale, Director of Maintenance · 424-646-6645", "updated_by": "Fewel (7/15/26 update)", "updated_at": "2026-12-02T23:40:00Z"},
     { id: 'f1', site: 'RCC', sort_order: 1, title: 'Bus bypass gate locks', updated_by: 'Becker', updated_at: '2026-11-30T23:40:00Z',
       body: 'The RCC bus bypass gate locks have been corrected and the "daisy chain" system is back in effect.\n\n• Our lock: A50 key\n• SFJV lock combo (only if SFJV forgets to daisy chain): #### (demo)\n\nSFJV / Flatiron contact if needed: Juan Senteno · (555) 010-0100 (demo)' },
     { id: 'f2', site: 'RCC', sort_order: 2, title: 'Driveway flood pump', updated_by: 'Becker', updated_at: '2026-11-30T23:40:00Z',
@@ -930,6 +930,7 @@ const demoApi = {
   async advDelete(id) { this.db.adv = this.db.adv.filter(x => x.id !== id); this.save(); },
   async loadFacility() {
     this.db.facItems ||= DEMO_FAC.items.map(x => ({ ...x })); this.db.facPhotos ||= DEMO_FAC.photos.map(x => ({ ...x }));
+    { const w = (this.db.facItems || []).find(x => x.id === 'w4'); if (w && w.body.includes('ARCC · 424-646-9076')) { w.body = w.body.replace('ARCC · 424-646-9076', 'Incident Desk · 424-646-9076'); this.save(); } }
     if (!this.db.wcta2) { const w = this.db.facItems.find(x => x.id === 'w4'); const src = DEMO_FAC.items.find(x => x.id === 'w4'); if (w && src) Object.assign(w, { body: src.body, updated_by: src.updated_by }); this.db.wcta2 = true; }
     if (!this.db.facItems.some(x => x.site === 'WCTA')) { this.db.facItems.push(...DEMO_FAC.items.filter(x => x.site === 'WCTA').map(x => ({ ...x }))); this.db.facPhotos.push(...DEMO_FAC.photos.filter(x => x.id.startsWith('wp')).map(x => ({ ...x }))); this.save(); }
     state.facItems = structuredClone(this.db.facItems); state.facPhotos = this.db.facPhotos.map(({ image, ...m }) => m); },
@@ -955,7 +956,7 @@ const demoApi = {
   async vehicleReturn(id, loc, note) {
     const t = this.db.vtrips.find(x => x.vehicle_id === id && !x.in_at); if (!t) throw new Error('That vehicle is not checked out');
     if (!canReturn(t)) throw new Error(`Only ${t.driver_name} (or an ASO III, the Chief or an admin) can return this vehicle`);
-    if (!PARKING.includes(loc)) throw new Error('Choose where the vehicle is parked');
+    if (!String(loc || '').trim()) throw new Error('Choose where the vehicle is parked');
     Object.assign(t, { in_at: new Date().toISOString(), in_by_name: myName(), in_location: loc, in_note: note || null });
     this.db.vehicles.find(x => x.id === id).location = loc;
     if (note) this.vNote(id, 'note', note);
@@ -1644,7 +1645,10 @@ function renderVehicles() {
       <span class="muted">Group sign-out board. Not the City's official fleet record.</span></div>
     <div class="vgrid">${list.map(card).join('')}</div>`;
 }
-const spotSelect = (cur, req) => `<select id="vLoc">${req ? '<option value="">Choose…</option>' : '<option value="">No change</option>'}${PARKING.map(x => `<option>${esc(x)}</option>`).join('')}</select>${cur ? `<div class="muted" style="font-size:12px;margin-top:4px">Last recorded: ${esc(cur)}</div>` : ''}`;
+const spotSelect = (cur, req) => `<select id="vLoc">${req ? '<option value="">Choose…</option>' : '<option value="">No change</option>'}${PARKING.map(x => `<option>${esc(x)}</option>`).join('')}<option value="__other">Other — type it in…</option></select>
+  <input id="vLocOther" maxlength="80" placeholder="Where is it parked? e.g. CTA Level 2, near Gate 4" hidden style="margin-top:6px">${cur ? `<div class="muted" style="font-size:12px;margin-top:4px">Last recorded: ${esc(cur)}</div>` : ''}`;
+const vLocValue = () => { const sel = document.getElementById('vLoc'); if (!sel) return '';
+  return sel.value === '__other' ? (document.getElementById('vLocOther')?.value || '').trim().slice(0, 80) : sel.value; };
 function openReturn(id) {
   const v = state.vehicles.find(x => x.id === id), t = openTrip(id);
   $modal.innerHTML = `<div class="scrim" data-close="1"><div class="sheet"><h3>Return ${esc(v.unit)}</h3>
@@ -2292,6 +2296,7 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'orgPick') { state.orgSel = e.target.value; return renderCEdit(); }
   if (e.target.id === 'advFile' && e.target.files?.[0]) return advPick(e.target.files[0]);
   if (e.target.id === 'otFile' && e.target.files?.[0]) { const f = e.target.files[0]; e.target.value = ''; return otUpload(f); }
+  if (e.target.id === 'vLoc') { const o = document.getElementById('vLocOther'); if (o) { o.hidden = e.target.value !== '__other'; if (!o.hidden) o.focus(); } return; }
   if (e.target.id === 'otPick') { state.otSel = e.target.value; return renderOTRank(); }
   if (e.target.id === 'facPhFile' && e.target.files?.[0]) {
     const item = document.querySelector('[data-facsave]')?.dataset.facsave, cap = document.getElementById('facPhCap').value.trim();
@@ -2686,11 +2691,11 @@ document.addEventListener('click', async e => {
       if (d.vret) return openReturn(d.vret);
       if (d.vnote) return openVNote(d.vnote);
       if (d.vhist) return openVHist(d.vhist);
-      if (d.vretgo) { const loc = document.getElementById('vLoc').value; if (!loc) return toast('Choose where it is parked.', true);
+      if (d.vretgo) { const loc = vLocValue(); if (!loc) return toast('Choose or type where it is parked.', true);
         const note = document.getElementById('vMsg').value.trim();
         return run(() => api.vehicleReturn(d.vretgo, loc, note), `Returned · parked at ${loc}`).then(ok => { if (ok) $modal.innerHTML = ''; }); }
       if (d.vnotego) { const body = document.getElementById('vMsg').value.trim(), svc = document.getElementById('vSvc').checked;
-        const loc = document.getElementById('vLoc')?.value || null, service = svc ? d.svc === 'back' : null;
+        const loc = vLocValue() || null, service = svc ? d.svc === 'back' : null;
         return run(() => api.vehicleNote(d.vnotego, body, service, loc), service === false ? 'Marked out of service' : service === true ? 'Back in service' : 'Saved').then(ok => { if (ok) $modal.innerHTML = ''; }); }
     } }
   const otc = e.target.closest('td[data-ot]');
