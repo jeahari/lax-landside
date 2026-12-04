@@ -791,6 +791,12 @@ const demoApi = {
         { id: 'tow1', category: 'Towing', org: "Bruffy's Tow", name: "Bruffy's Tow", role: 'APD impound · towing services', phone: '310-395-0084', address: '11101 Hindry Ave, Los Angeles, CA 90045', active: true }])
         if (!this.db.contacts.some(x => x.org === c.org && x.name === c.name)) this.db.contacts.push(c);
       this.db.contacts4 = true; this.save(); }
+    if (!this.db.contacts5) { for (const c of [
+        { id: 'lw1', category: 'Airport Operations', org: 'LAWA', name: 'OPS Base', phone: '424-646-9071', sort_order: 1, active: true },
+        { id: 'lw2', category: 'Airport Operations', org: 'LAWA', name: 'DM', role: 'Duty Manager', phone: '424-646-6036', sort_order: 2, active: true }])
+        if (!this.db.contacts.some(x => x.org === c.org && x.name === c.name)) this.db.contacts.push(c);
+      const inc = this.db.contacts.find(x => x.org === 'LAWA' && x.name === 'Incident Desk'); if (inc) inc.sort_order = 3;
+      this.db.contacts5 = true; this.save(); }
     try { this.who = localStorage.getItem('landside-demo-user-v11'); } catch {}
     state.loggedIn = true;
   },
@@ -1890,7 +1896,7 @@ function renderContacts() {
         ${o?.routes ? `<div class="corgi"><span class="muted">Routes:</span><ul class="croutes">${o.routes.split('\n').filter(Boolean).map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
         ${o?.address ? `<div class="corgi">${esc(o.address)}</div>` : ''}${o?.notes ? `<div class="corgi cnote">${esc(o.notes)}</div>` : ''}
         ${o?.main_phone || om.length ? `<div class="cact" style="margin-top:6px">${o?.main_phone ? call(o.main_phone, 'Main') : ''}${om.map(m => `<button class="btn mapbtn" data-map="${m.id}">🗺 ${esc(m.title)}</button>`).join('')}</div>` : ''}</div>
-      ${n.people.length ? n.people.sort((a, b) => a.name.localeCompare(b.name)).map(person).join('') : ''}</div>`;
+      ${n.people.length ? n.people.sort((a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100) || a.name.localeCompare(b.name)).map(person).join('') : ''}</div>`;
   };
   // The group itself: Chief, then ASO III A–Z, then ASO II A–Z
   const rank = x => -levelOf(x);
