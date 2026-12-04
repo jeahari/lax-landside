@@ -327,14 +327,15 @@
   .vcard.is-oos{border-color:#F3B4B4}
   .vpic{position:relative;background:#F1F5F9;height:150px;display:flex;align-items:center;justify-content:center}
   .vpic img{width:100%;height:100%;object-fit:cover}
-  .vm{display:grid;grid-template-columns:140px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-  .vmpic{height:86px;background:#F1F5F9;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .vm{display:grid;grid-template-columns:215px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .vpic.whole,.vmpic.whole{background:#fff}
+  .vmpic{height:86px;width:215px;background:#F1F5F9;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .vmpic img{width:100%;height:100%;object-fit:cover} .vmpic .carart{width:86%}
   .vmf{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end}
   .vmchk{display:flex;gap:6px;align-items:center;flex-direction:row} .vmchk input{width:auto;margin:0}
   .vmb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .vmb label.btn{cursor:pointer}
-  @media (max-width:700px){ .vm{grid-template-columns:1fr} .vmpic{height:120px} .vmb{justify-content:flex-start} }
+  @media (max-width:700px){ .vm{grid-template-columns:1fr} .vmpic{width:100%;height:auto;aspect-ratio:374/150} .vmb{justify-content:flex-start} }
   .carart{width:72%;max-height:120px;fill:#9DB0C6}
   .carart .w{fill:#E7EEF6} .carart circle{fill:#41546B} .carart .hub{fill:#C9D4E0}
   .is-oos .carart{fill:#D9B8B8}
@@ -791,6 +792,7 @@ const demoApi = {
   save() { try { localStorage.setItem('landside-demo-v11', JSON.stringify(this.db)); } catch {} },
   async load() {
     for (const k of KEYS) state[k] = structuredClone(this.db[k]);
+    if (!this.db.vfit1) { for (const v of this.db.vehicles) { if (v.unit === 'C-2500') Object.assign(v, { photo_fit: 'contain', photo_y: 50 }); if (v.unit === 'C-2478') Object.assign(v, { photo_fit: 'cover', photo_y: 65 }); } this.db.vfit1 = true; this.save(); }
     if (!this.db.spots) { this.db.spots = [...PARKING]; for (const v of this.db.vehicles) if (v.location === 'T5 Trailer') v.location = 'T6 Surface Lot'; this.save(); }
     state.spots = [...this.db.spots];
     state.vehicles = structuredClone(this.db.vehicles); state.vtrips = structuredClone(this.db.vtrips); state.vnotes = structuredClone(this.db.vnotes);
@@ -1653,7 +1655,7 @@ function renderVehicles() {
     ].join('');
     const recent = notes.filter(n => n.kind !== 'moved').slice(0, 2);
     return `<div class="vcard ${!v.in_service ? 'is-oos' : t ? 'is-out' : ''}">
-      <div class="vpic">${v.photo ? `<img src="${esc(v.photo)}" alt="${esc(v.unit)}">` : carArt(v.body)}
+      <div class="vpic${v.photo_fit === 'contain' ? ' whole' : ''}">${v.photo ? `<img src="${esc(v.photo)}" alt="${esc(v.unit)}" style="${vImgStyle(v)}">` : carArt(v.body)}
 </div>
       <div class="vbody">
         <div class="vhead"><div><div class="vunit">${esc(v.unit)}</div><div class="muted">${esc(v.name)}</div></div>${status}</div>
@@ -1724,14 +1726,18 @@ function renderVLog() {
   document.getElementById('vlogF').onchange = e => { state.vlogF = e.target.value; renderVLog(); };
 }
 // Admin: manage the vehicle list and photos
+// How a vehicle photo sits in its 150px card: 'cover' fills the box (crops), 'contain' shows the whole picture
+const vImgStyle = v => `object-fit:${v.photo_fit === 'contain' ? 'contain' : 'cover'};object-position:50% ${Number.isFinite(+v.photo_y) ? +v.photo_y : 50}%`;
 function renderVManage() {
   if (!isAdmin()) { state.tab = 'vehicles'; return render(); }
   const bodySel = (b, k) => `<select data-k="${k}">${[['suv', 'SUV'], ['truck', 'Pickup'], ['compact', 'Compact SUV']].map(([v, l]) => `<option value="${v}" ${b === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const rows = (state.vehicles || []).map(v => `<div class="vm" data-vm="${v.id}">
-      <div class="vmpic">${v.photo ? `<img src="${esc(v.photo)}" alt="">` : carArt(v.body)}</div>
+      <div class="vmpic${v.photo_fit === 'contain' ? ' whole' : ''}">${v.photo ? `<img src="${esc(v.photo)}" alt="" style="${vImgStyle(v)}">` : carArt(v.body)}</div>
       <div class="vmf"><label class="mini">Unit<input data-k="unit" value="${esc(v.unit)}"></label>
         <label class="mini">Make / model<input data-k="name" value="${esc(v.name)}"></label>
         <label class="mini">Drawing${bodySel(v.body, 'body')}</label>
+        ${v.photo ? `<label class="mini">Photo framing<select data-k="photo_fit" data-vfit="1"><option value="cover"${v.photo_fit !== 'contain' ? ' selected' : ''}>Fill the box (crop)</option><option value="contain"${v.photo_fit === 'contain' ? ' selected' : ''}>Whole picture</option></select></label>
+        <label class="mini">Move photo up / down<input type="range" min="0" max="100" step="5" data-k="photo_y" data-vfit="1" value="${Number.isFinite(+v.photo_y) ? +v.photo_y : 50}"></label>` : ''}
         <label class="mini vmchk"><input type="checkbox" data-k="active" ${v.active !== false ? 'checked' : ''}> In the group's fleet</label></div>
       <div class="vmb"><label class="btn">${v.photo ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" data-vphoto="${v.id}" hidden></label>
         ${v.photo ? `<button class="btn" data-vphotodel="${v.id}">Remove photo</button>` : ''}
@@ -1761,6 +1767,7 @@ function shrinkPhoto(file) {
     img.onerror = () => bad(new Error('That file is not a picture')); img.src = url;
   });
 }
+document.addEventListener('input', e => { if (e.target.dataset?.vfit) e.target.dispatchEvent(new Event('change', { bubbles: true })); });
 document.addEventListener('change', e => {
   if (e.target.id !== 'cPick') return;
   readCForm(); state.cform = { kind: state.cform.kind, id: e.target.value, why: state.cform.why }; renderCEdit();
@@ -2347,6 +2354,9 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'orgPick') { state.orgSel = e.target.value; return renderCEdit(); }
   if (e.target.id === 'advFile' && e.target.files?.[0]) return advPick(e.target.files[0]);
   if (e.target.id === 'otFile' && e.target.files?.[0]) { const f = e.target.files[0]; e.target.value = ''; return otUpload(f); }
+  if (e.target.dataset?.vfit) { const box = e.target.closest('.vm'), img = box?.querySelector('.vmpic img'); if (img) {
+      const v = { photo_fit: box.querySelector('[data-k=photo_fit]').value, photo_y: box.querySelector('[data-k=photo_y]').value };
+      img.setAttribute('style', vImgStyle(v)); box.querySelector('.vmpic').classList.toggle('whole', v.photo_fit === 'contain'); } return; }
   if (e.target.id === 'vLoc') { const o = document.getElementById('vLocOther'); if (o) { o.hidden = e.target.value !== '__other'; if (!o.hidden) o.focus(); } return; }
   if (e.target.id === 'otPick') { state.otSel = e.target.value; return renderOTRank(); }
   if (e.target.id === 'facPhFile' && e.target.files?.[0]) {
@@ -2741,7 +2751,7 @@ document.addEventListener('click', async e => {
       if (d.vsave !== undefined) { const box = document.querySelector(`[data-vm="${d.vsave}"]`), g = k => box.querySelector(`[data-k=${k}]`);
         const v = { unit: g('unit').value.trim().toUpperCase(), name: g('name').value.trim(), body: g('body').value };
         if (!v.unit || !v.name) return toast('Enter a unit number and a make/model.', true);
-        if (d.vsave) { v.id = d.vsave; v.active = g('active').checked; }
+        if (d.vsave) { v.id = d.vsave; v.active = g('active').checked; if (g('photo_fit')) { v.photo_fit = g('photo_fit').value; v.photo_y = +g('photo_y').value; } }
         return run(() => api.vehicleSave(v), d.vsave ? 'Saved' : `${v.unit} added`); }
       if (d.vphotodel) return run(() => api.vehiclePhoto(d.vphotodel, null), 'Photo removed');
     } }
