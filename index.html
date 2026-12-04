@@ -804,6 +804,7 @@ const demoApi = {
     state.spots = [...this.db.spots];
     state.vehicles = structuredClone(this.db.vehicles); state.vtrips = structuredClone(this.db.vtrips); state.vnotes = structuredClone(this.db.vnotes);
     await this.loadAdvisories();
+    await this.loadFacility();
     state.me = state.staff.find(p => p.id === this.who) || null;
     const da = DEMO_ADMINS[this.who];
     state.admin = this.who === 'admin' || !!da || state.me?.role === 'admin';
@@ -1080,6 +1081,7 @@ const supaApi = {
     await this.loadVehicles().catch(() => { state.vehicles = []; state.vtrips = []; state.vnotes = []; });
     await this.loadContacts().catch(() => { state.contacts = []; state.contactReqs = []; });
     await this.loadAdvisories().catch(() => { state.adv = []; });
+    await this.loadFacility().catch(() => {});
     state.me = state.staff.find(p => p.email === this.email) || null;
     const ma = await this.sb.rpc('my_admin');
     if (ma.error) { state.admin = !!this.ok(await this.sb.rpc('is_admin')); state.canOT = state.admin; state.adminOwner = null; state.adminLabel = state.admin ? 'Admin' : null; }
@@ -1259,7 +1261,7 @@ function navGroups() {
     + openOTList().filter(x => x.canAssignNow && signupsFor(x.date, x.code).some(g => g.status === 'interested')).length : 0;
   const nRev = isAdmin() ? (state.contactReqs || []).filter(r => r.status === 'pending').length : 0;
   const nChat = unreadCount(), badge = n => n ? `<span class="badge">${n}</span>` : '';
-  const nAdv = advUnread();
+  const nAdv = advUnread() + facUnread('RCC') + facUnread('WCTA');
   const g = [
     { key: 'sched', label: 'Schedule', icon: 'schedule', n: nAppr, subs: [['schedule', 'Schedule'],
         ...(state.me ? [['requests', 'My requests']] : []),
@@ -2145,7 +2147,7 @@ function advGuess(lines) {
 const REF_MENU = [
   { group: 'Notices', items: [{ tab: 'adv', title: 'Advisories', sub: 'Closures, construction and event notices', icon: 'ref' }] },
   { group: 'Sites & procedures', items: [
-    { tab: 'rcc', title: 'RCC facility', sub: 'Bus bypass gate locks, flood pump', icon: 'facility' },
+    { tab: 'rcc', title: 'RCC facility', sub: 'Gate locks, flood pump, fire swing gate', icon: 'facility' },
     { tab: 'wcta', title: 'WCTA fire alarm', sub: 'What to do, contacts, maps', icon: 'facility' },
     { tab: 'signal', title: 'Traffic signal issues', sub: 'Reporting to LADOT', icon: 'phone' } ] },
   { group: 'Live tools', items: [
@@ -2154,10 +2156,18 @@ const REF_MENU = [
     { link: 'triplow', title: 'Lower Level trip time', sub: 'Opens Google Maps', icon: 'vehicles' },
     { link: 'parkmap', title: 'Parking status map', sub: 'Opens flylax.com', icon: 'vehicles' } ] },
 ];
+// New/updated notes per site (RCC, WCTA): counted against what this person last opened, kept on their device
+const facKey = site => `landside-fac-seen-${site}-${state.me?.id || state.adminLabel || 'admin'}`;
+const facSeen = site => { try { return localStorage.getItem(facKey(site)) || ''; } catch { return ''; } };
+const facUnread = site => { const seen = facSeen(site); return (state.facItems || []).filter(i => i.site === site && (i.updated_at || '') > seen).length; };
+function facMarkSeen(site) { const top = (state.facItems || []).filter(i => i.site === site).reduce((m, i) => (i.updated_at || '') > m ? i.updated_at : m, '');
+  if (top) try { localStorage.setItem(facKey(site), top); } catch {} }
+const refUnread = tab => tab === 'adv' ? advUnread() : FAC_SITES[tab] ? facUnread(FAC_SITES[tab].site) : 0;
 function renderRefHome() {
   const n = advUnread();
   $app.innerHTML = `<h2 style="margin:4px 0 12px">Reference</h2>${REF_MENU.map(g => `<h3 class="sect">${g.group}</h3><div class="refgrid">${g.items.map(it => {
-      const inner = `<span class="refic">${ICON[it.icon] || ''}</span><span class="reftx"><b>${esc(it.title)}${it.tab === 'adv' && n ? ` <span class="badge">${n}</span>` : ''}</b><small>${esc(it.sub)}</small></span><span class="refgo">${it.link ? '↗' : '›'}</span>`;
+      const nn = it.tab ? refUnread(it.tab) : 0;
+      const inner = `<span class="refic">${ICON[it.icon] || ''}</span><span class="reftx"><b>${esc(it.title)}${nn ? ` <span class="badge">${nn}</span>` : ''}</b><small>${esc(it.sub)}</small></span><span class="refgo">${it.link ? '↗' : '›'}</span>`;
       const r = it.link && REPORTS.find(x => x.key === it.link);
       return r ? `<a class="reftile" href="${esc(r.url)}" target="_blank" rel="noopener">${inner}</a>` : `<button class="reftile" data-tab="${it.tab}">${inner}</button>`;
     }).join('')}</div>`).join('')}`;
@@ -2249,7 +2259,8 @@ function renderRCC() {
   const adm = isAdmin(), items = state.facItems.filter(i => i.site === fs.site).sort((a, b) => a.sort_order - b.sort_order);
   const when = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`; };
   const card = it => { const ph = (state.facPhotos || []).filter(x => x.item_id === it.id).sort((a, b) => a.sort_order - b.sort_order);
-    return `<div class="card faccard"><div class="facttl"><h3>${esc(it.title)}</h3>${adm ? `<button class="btn sm" data-facedit="${it.id}">Edit</button>` : ''}</div>
+    const prev = state.facPrevSeen?.[it.site], isNew = prev !== undefined && (it.updated_at || '') > prev;
+    return `<div class="card faccard"><div class="facttl"><h3>${esc(it.title)}${isNew ? ' <span class="advnew">NEW</span>' : ''}</h3>${adm ? `<button class="btn sm" data-facedit="${it.id}">Edit</button>` : ''}</div>
       <div class="facbody">${facBody(it.body)}</div>
       ${ph.length ? `<div class="facphotos">${ph.map(x => `<button class="facth" data-facph="${x.id}"><img data-fid="${x.id}" alt="${esc(x.caption || '')}"><span>${esc(x.caption || '')}</span></button>`).join('')}</div>` : ''}
       <div class="muted facupd">Updated ${when(it.updated_at)}${it.updated_by ? ` · ${esc(it.updated_by)}` : ''}</div></div>`; };
@@ -2799,7 +2810,7 @@ document.addEventListener('click', async e => {
     return applyEdit('W:' + w.join('+')); }
   if (t.dataset.custom) { document.getElementById('customRow').style.display = 'flex'; document.getElementById('customCode').focus(); return; }
   if (t.dataset.setcustom) { const c = document.getElementById('customCode').value.trim().toUpperCase(); if (c) applyEdit('L:' + c); return; }
-  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'rcc') { try { await api.loadFacility(); } catch {} } if (t.dataset.tab === 'otrank') { try { await api.loadOTRank(); } catch {} } if (t.dataset.tab === 'adv') { try { await api.loadAdvisories(); } catch {} state.advPrevSeen = advSeen(); advMarkSeen(); } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
+  if (t.dataset.tab) { if (t.dataset.tab === 'schedule' && state.tab !== 'schedule') state.jumpToday = true; state.tab = t.dataset.tab; chatPolling(t.dataset.tab === 'chat'); if (t.dataset.tab === 'chat') { try { await api.loadMessages(); } catch {} } if (t.dataset.tab === 'admin') await api.loadLog(); if (['contacts', 'cedit', 'creview'].includes(t.dataset.tab)) { try { await api.loadContacts(); } catch {} } if (t.dataset.tab === 'rcc') { try { await api.loadFacility(); } catch {} } if (t.dataset.tab === 'otrank') { try { await api.loadOTRank(); } catch {} } if (FAC_SITES[t.dataset.tab]) { const site = FAC_SITES[t.dataset.tab].site; try { await api.loadFacility(); } catch {} (state.facPrevSeen ||= {})[site] = facSeen(site); facMarkSeen(site); } if (t.dataset.tab === 'adv') { try { await api.loadAdvisories(); } catch {} state.advPrevSeen = advSeen(); advMarkSeen(); } if (t.dataset.tab === 'account') { state.prefs = null; loadPrefs(); } return render(); }
   if (t.dataset.kind) { state.draft.kind = t.dataset.kind; return render(); }
   if (t.id === 'resetReq') { state.draft = newDraft(); return render(); }
   if (t.id === 'sendReq') {
