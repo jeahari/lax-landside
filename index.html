@@ -260,6 +260,7 @@
   .gitem b{display:block;font-size:14px;color:var(--navy)} .gitem span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px} .gitem mark{background:#FFF1A8;color:inherit;padding:0}
   .backup{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap} .backup.due{border-color:#E0A800;background:#FFFBEA}
   @media (max-width:699px){ #openSearch span{display:none} }
+  .spotcard{max-width:560px} .spotrow{display:flex;gap:6px;align-items:center;margin-bottom:6px} .spotrow .spotname{flex:1}
   .refgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-bottom:14px}
   .reftile{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;text-decoration:none;width:100%}
   .reftile:hover{border-color:#9AA5B1} .refic{flex:none;width:36px;height:36px;border-radius:10px;background:#EEF4FF;color:var(--navy);display:flex;align-items:center;justify-content:center}
@@ -692,6 +693,9 @@ const DEMO_ORGS = [
 ];
 const DEMO_OTR = { report: { id: 'r1', as_of: '2026-11-22', file_name: 'OT_Fiscal_Year_Report.xlsx', uploaded_by: 'J. Chang', created_at: '2026-12-01T20:30:00Z' }, rows: [{"email": "cbethurum@lawa.org", "name": "Christopher Bethurum", "position": "ASO II", "hours": 0, "dept_rank": 5}, {"email": "jbecker@lawa.org", "name": "Joseph Becker", "position": "ASO II", "hours": 0, "dept_rank": 7}, {"email": "bmorita@lawa.org", "name": "Brandon Morita", "position": "ASO II", "hours": 0, "dept_rank": 10}, {"email": "atorres4@lawa.org", "name": "Alvaro Torres", "position": "ASO II", "hours": 0, "dept_rank": 11}, {"email": "fgomez@lawa.org", "name": "Fermin Gomez", "position": "ASO III", "hours": 0, "dept_rank": 15}, {"email": "jfewel@lawa.org", "name": "John Fewel", "position": "ASO III", "hours": 0, "dept_rank": 22}, {"email": "sniupulusu@lawa.org", "name": "Steve Niupulusu", "position": "ASO II", "hours": 8.0, "dept_rank": 35}, {"email": "bchai@lawa.org", "name": "Benjamin Chai", "position": "CHIEF II", "hours": 9.0, "dept_rank": 40}, {"email": "swallwork@lawa.org", "name": "Simon Wallwork", "position": "ASO III", "hours": 45.0, "dept_rank": 55}, {"email": "epark@lawa.org", "name": "Edward Park", "position": "ASO I", "hours": 243.5, "dept_rank": 91}, {"email": "jchang@lawa.org", "name": "Jeong Chang", "position": "ASO II", "hours": 306.0, "dept_rank": 98}] };
 const DEMO_ADV = [
+  { id: 'a2', title: 'Lane restrictions — Southbound Airport Blvd at Westchester Pkwy', category: 'Road closure',
+    when_text: 'Fri 12/4 9 AM continuous through Tue 12/8 6 PM', show_until: '2026-12-08', note: 'SB Airport Blvd closed between Westchester Pkwy and 93rd St (Auxiliary Curbs Project). Detour via Jetway Blvd. Westchester Pkwy keeps 1 lane each way; NB Airport Blvd stays open. Questions: LAWA PM/CM Jose Leon (626) 210-7820.',
+    thumb: 'ann/auxcurbs-thumb.jpg', file: 'ann/auxcurbs.pdf', file_name: 'AuxCurbs_SBAirport_Westchester93_12.4-8.26.pdf', file_type: 'application/pdf', created_by: 'Wallwork', created_at: '2026-12-03T20:15:00Z' },
   { id: 'a1', title: 'Directional closure — Westbound 98th St between Vicksburg Ave and Sepulveda Blvd', category: 'Road closure',
     when_text: 'Friday, December 4, 2026 at 10PM through January 2028', show_until: '2028-01-31', note: 'ATMP Roadway Improvements Project · new bridge structure. EB 98th St stays open with one lane.',
     thumb: 'ann/atmp-wb98-thumb.jpg', file: 'ann/atmp-wb98.pdf', file_name: 'ATMP_WB98_12.4.26.pdf', file_type: 'application/pdf',
@@ -728,7 +732,8 @@ const DEMO_CONTACTS = [
   { id: 'c3', category: 'Parking Services', org: 'LAZ – LAX Transportation Shuttles', name: 'Sam Bakr', role: 'General Manager', phone: '310-486-8334', active: true },
   { id: 'c4', category: 'Towing', org: 'Sample Towing Co. (demo)', name: 'Dispatch', role: '24/7', phone: '310-555-0142', address: '123 Sample St, Los Angeles', active: true },
 ];
-const PARKING = ['TBIT Curbside', 'T5 Trailer', 'Airside', 'OTS – Maintenance Yard'];
+const PARKING = ['TBIT Curbside', 'T6 Surface Lot', 'Airside', 'OTS – Maintenance Yard'];   // starting list; admins can change it
+const spots = () => state.spots?.length ? state.spots : PARKING;
 const DEMO_VEHICLES = [
   { id: 'v1', unit: 'C-2500', name: 'Chevrolet Blazer', body: 'suv', in_service: true, location: 'TBIT Curbside', photo: null, sort_order: 1 },
   { id: 'v2', unit: 'C-7007', name: 'Ford F-250', body: 'truck', in_service: true, location: 'OTS – Maintenance Yard', photo: null, sort_order: 2 },
@@ -786,6 +791,8 @@ const demoApi = {
   save() { try { localStorage.setItem('landside-demo-v11', JSON.stringify(this.db)); } catch {} },
   async load() {
     for (const k of KEYS) state[k] = structuredClone(this.db[k]);
+    if (!this.db.spots) { this.db.spots = [...PARKING]; for (const v of this.db.vehicles) if (v.location === 'T5 Trailer') v.location = 'T6 Surface Lot'; this.save(); }
+    state.spots = [...this.db.spots];
     state.vehicles = structuredClone(this.db.vehicles); state.vtrips = structuredClone(this.db.vtrips); state.vnotes = structuredClone(this.db.vnotes);
     await this.loadAdvisories();
     state.me = state.staff.find(p => p.id === this.who) || null;
@@ -919,6 +926,7 @@ const demoApi = {
   async mapImage(id) { return this.db.contactMaps.find(m => m.id === id)?.image; },
   async exportTable(table, key) { const src = key === 'log' ? state.log : key === 'adv' ? this.db.adv : key.startsWith('otr.') ? this.db.otr?.[key.slice(4)] : this.db[key];
     return structuredClone(src || []); },
+  async setSpots(names) { if (!isAdmin()) throw new Error('Only admin logins can change parking locations'); this.db.spots = names; state.spots = [...names]; this.save(); },
   async loadOTRank() { if (!this.db.otr) { this.db.otr = { reports: [{ ...DEMO_OTR.report }], rows: DEMO_OTR.rows.map(r => ({ ...r, report_id: 'r1' })) }; this.save(); }
     state.otReports = [...this.db.otr.reports].sort((a, b) => b.created_at.localeCompare(a.created_at)); state.otRows = structuredClone(this.db.otr.rows); },
   async otRankUpload(asOf, file, rows) { if (!isAdmin()) throw new Error('Only admin logins can upload the OT report');
@@ -926,6 +934,7 @@ const demoApi = {
     this.db.otr.rows.push(...rows.map(r => ({ ...r, report_id: id }))); this.save(); },
   async otRankDelete(id) { this.db.otr.reports = this.db.otr.reports.filter(r => r.id !== id); this.db.otr.rows = this.db.otr.rows.filter(r => r.report_id !== id); this.save(); },
   async loadAdvisories() { this.db.adv ||= DEMO_ADV.map(x => ({ ...x }));
+    for (const x of DEMO_ADV) if (!this.db.adv.some(y => y.id === x.id)) { this.db.adv.push({ ...x }); this.save(); }
     state.adv = this.db.adv.map(({ file, thumb, ...m }) => m); },
   async advThumb(id) { return this.db.adv.find(x => x.id === id)?.thumb; },
   async advFile(id) { return this.db.adv.find(x => x.id === id)?.file; },
@@ -1109,6 +1118,7 @@ const supaApi = {
   async setPrefs(p) { this.ok(await this.sb.rpc('set_notify_prefs', { p_decision: p.decision, p_ot: p.ot, p_approvals: p.approvals, p_chat: !!p.chat })); },
   async markChatSeen(id) { if (state.me) await this.sb.rpc('mark_chat_seen', { p_id: id }); },
   async loadVehicles() {
+    this.sb.from('parking_spots_list').select('name,sort_order').order('sort_order').then(r => { if (!r.error && r.data.length) state.spots = r.data.map(x => x.name); });
     const since = new Date(Date.now() - 90 * 864e5).toISOString();
     const [v, t, n] = await Promise.all([
       this.sb.from('vehicles').select('*').order('sort_order'),
@@ -1135,6 +1145,7 @@ const supaApi = {
   async exportTable(table, key, cols) { const all = [];
     for (let from = 0; ; from += 1000) { const r = await this.sb.from(table).select(cols || '*').range(from, from + 999);
       if (r.error) throw new Error(r.error.message); all.push(...r.data); if (r.data.length < 1000) return all; } },
+  async setSpots(names) { this.ok(await this.sb.rpc('set_parking_spots', { p_names: names })); state.spots = [...names]; },
   async loadOTRank() {
     const [r, w] = await Promise.all([this.sb.from('ot_rank_reports').select('*').order('created_at', { ascending: false }).limit(30),
       this.sb.from('ot_rank_rows').select('report_id,email,name,position,hours,dept_rank').limit(2000)]);
@@ -1656,7 +1667,7 @@ function renderVehicles() {
       <span class="muted">Group sign-out board. Not the City's official fleet record.</span></div>
     <div class="vgrid">${list.map(card).join('')}</div>`;
 }
-const spotSelect = (cur, req) => `<select id="vLoc">${req ? '<option value="">Choose…</option>' : '<option value="">No change</option>'}${PARKING.map(x => `<option>${esc(x)}</option>`).join('')}<option value="__other">Other — type it in…</option></select>
+const spotSelect = (cur, req) => `<select id="vLoc">${req ? '<option value="">Choose…</option>' : '<option value="">No change</option>'}${spots().map(x => `<option>${esc(x)}</option>`).join('')}<option value="__other">Other — type it in…</option></select>
   <input id="vLocOther" maxlength="80" placeholder="Where is it parked? e.g. CTA Level 2, near Gate 4" hidden style="margin-top:6px">${cur ? `<div class="muted" style="font-size:12px;margin-top:4px">Last recorded: ${esc(cur)}</div>` : ''}`;
 const vLocValue = () => { const sel = document.getElementById('vLoc'); if (!sel) return '';
   return sel.value === '__other' ? (document.getElementById('vLocOther')?.value || '').trim().slice(0, 80) : sel.value; };
@@ -1733,8 +1744,14 @@ function renderVManage() {
       <div class="vmf"><label class="mini">Unit<input data-k="unit" placeholder="C-1234"></label>
         <label class="mini">Make / model<input data-k="name" placeholder="Ford Explorer"></label>
         <label class="mini">Drawing${bodySel('suv', 'body')}</label></div>
-      <div class="vmb"><button class="btn primary" data-vsave="">Add vehicle</button></div></div>`;
+      <div class="vmb"><button class="btn primary" data-vsave="">Add vehicle</button></div></div>
+    <h3 class="sect" style="margin:18px 0 4px">Parking locations</h3>
+    <p class="muted" style="margin:0 0 8px">The choices in "Where is it parked?". Anyone can still type a different spot with "Other". Changing a name here doesn't change past records.</p>
+    <div class="card spotcard"><div id="spotList">${spots().map((x, i) => spotRow(x, i)).join('')}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-spotadd="1">+ Add location</button><span style="flex:1"></span><button class="btn primary" data-spotsave="1">Save locations</button></div></div>`;
 }
+const spotRow = (x, i) => `<div class="spotrow"><input class="spotname" maxlength="80" value="${esc(x)}" placeholder="e.g. T6 Surface Lot">
+  <button class="btn sm" data-spotup="1" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn sm danger" data-spotdel="1" title="Remove">✕</button></div>`;
 // Shrink a phone photo to a small JPEG before saving
 function shrinkPhoto(file) {
   return new Promise((ok, bad) => {
@@ -1766,6 +1783,9 @@ const REPORTS = [
   { key: 'trip', label: 'Upper Level Trip Time', link: true, note: 'Google Maps · live drive time with traffic',
     from: '10260 S Sepulveda Blvd (Upper Level entrance)', to: '802 World Way',
     url: 'https://www.google.com/maps/dir/?api=1&origin=33.9435311,-118.39571&destination=33.943433,-118.3979425&waypoints=33.943805,-118.4081935&travelmode=driving' },
+  { key: 'triplow', label: 'Lower Level Trip Time', link: true, note: 'Google Maps · live drive time with traffic',
+    from: '10260 S Sepulveda Blvd (Lower Level entrance)', to: '751 World Way',
+    url: 'https://www.google.com/maps/dir/?api=1&origin=33.9432465,-118.3959372&destination=33.9439182,-118.3977013&waypoints=33.9436069,-118.4080338&travelmode=driving' },
   { key: 'parkmap', label: 'Parking Status Map', link: true, btn: 'Open Parking Status Map', note: 'flylax.com · live parking status',
     tip: 'flylax.com does not allow its map to be shown inside other apps, so it opens in your browser.',
     url: 'https://stmaps.flylax.com/parking-status?lat=33.9455754&long=-118.3970853&zoom=15' },
@@ -2115,6 +2135,7 @@ const REF_MENU = [
   { group: 'Live tools', items: [
     { tab: 'sitrep', title: 'Landside SITREP', sub: 'Power BI report', icon: 'ref' },
     { link: 'trip', title: 'Upper Level trip time', sub: 'Opens Google Maps', icon: 'vehicles' },
+    { link: 'triplow', title: 'Lower Level trip time', sub: 'Opens Google Maps', icon: 'vehicles' },
     { link: 'parkmap', title: 'Parking status map', sub: 'Opens flylax.com', icon: 'vehicles' } ] },
 ];
 function renderRefHome() {
@@ -2653,6 +2674,15 @@ async function refresh() {
 // ---------- events ---------------------------------------------------
 document.addEventListener('click', async e => {
   if (e.target.closest('#openSearch')) return openSearch();  if (e.target.id === 'exportAll') return exportAll(e.target);
+  { const b = e.target.closest('[data-spotadd],[data-spotdel],[data-spotup],[data-spotsave]');
+    if (b) { const list = document.getElementById('spotList'), row = b.closest('.spotrow');
+      if (b.dataset.spotadd) { list.insertAdjacentHTML('beforeend', spotRow('', 1)); list.lastElementChild.querySelector('input').focus(); return; }
+      if (b.dataset.spotdel) { row.remove(); return; }
+      if (b.dataset.spotup) { if (row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
+        list.querySelectorAll('[data-spotup]').forEach((x, i) => x.disabled = i === 0); return; }
+      const names = [...list.querySelectorAll('.spotname')].map(x => x.value.trim()).filter(Boolean);
+      if (!names.length) return toast('Keep at least one parking location.', true);
+      return run(() => api.setSpots(names), 'Parking locations saved'); } }
   if (e.target.id === 'otSave' && state.otDraft) { const asOf = document.getElementById('otAsOf').value || null, d = state.otDraft;
     e.target.disabled = true; if (await run(async () => { await api.otRankUpload(asOf, d.file, d.rows); await api.loadOTRank(); state.otSel = state.otReports[0]?.id; }, 'OT ranking updated')) { $modal.innerHTML = ''; state.otDraft = null; } else e.target.disabled = false; return; }
   { const b = e.target.closest('[data-otdel]'); if (b) { if (!confirm('Remove this OT report from the app?')) return; state.otSel = null;
