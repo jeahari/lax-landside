@@ -1270,7 +1270,7 @@ function navGroups() {
     { key: 'veh', label: 'Vehicles', icon: 'vehicles', subs: [['vehicles', 'Vehicles'], ['vlog', 'Log'], ...(isAdmin() ? [['vmanage', 'Manage']] : [])] },
     { key: 'phone', label: 'Phone numbers', short: 'Phone', icon: 'phone', n: nRev, subs: [['contacts', 'Phone numbers'], ['cedit', 'Edit'],
         ...(isAdmin() ? [['creview', `Review${badge(nRev)}`]] : [])] },
-    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', n: nAdv, showSubs: true, subs: [['refhome', 'Reference'], ['adv', 'Advisories'], ['rcc', 'RCC facility'], ['wcta', 'WCTA fire alarm'], ...REPORTS.map(r => [r.key, r.label])] },
+    { key: 'ref', label: 'Reference', short: 'Ref', icon: 'ref', n: nAdv, showSubs: true, subs: [['refhome', 'Reference'], ['adv', 'Advisories'], ['rcc', 'RCC facility'], ['wcta', 'WCTA fire alarm'], ['gt', 'Ground Transportation'], ...REPORTS.map(r => [r.key, r.label])] },
     { key: 'chat', label: 'Chat', icon: 'chat', n: nChat, subs: [['chat', 'Chat']] },
     { key: 'acct', label: 'Account', icon: 'account', subs: [['account', 'Account']] },
   ];
@@ -2150,6 +2150,8 @@ const REF_MENU = [
     { tab: 'rcc', title: 'RCC facility', sub: 'Gate locks, flood pump, fire swing gate', icon: 'facility' },
     { tab: 'wcta', title: 'WCTA fire alarm', sub: 'What to do, contacts, maps', icon: 'facility' },
     { tab: 'signal', title: 'Traffic signal issues', sub: 'Reporting to LADOT', icon: 'phone' } ] },
+  { group: 'Rules & fees', items: [
+    { tab: 'gt', title: 'Ground Transportation', sub: 'Rules & Regulations, access fee schedule', icon: 'ref' } ] },
   { group: 'Live tools', items: [
     { tab: 'sitrep', title: 'Landside SITREP', sub: 'Power BI report', icon: 'ref' },
     { link: 'trip', title: 'Upper Level trip time', sub: 'Opens Google Maps', icon: 'vehicles' },
@@ -2163,6 +2165,16 @@ const facUnread = site => { const seen = facSeen(site); return (state.facItems |
 function facMarkSeen(site) { const top = (state.facItems || []).filter(i => i.site === site).reduce((m, i) => (i.updated_at || '') > m ? i.updated_at : m, '');
   if (top) try { localStorage.setItem(facKey(site), top); } catch {} }
 const refUnread = tab => tab === 'adv' ? advUnread() : FAC_SITES[tab] ? facUnread(FAC_SITES[tab].site) : 0;
+const GT_DOCS = [
+  { title: 'Ground Transportation Rules and Regulations', sub: 'Board Resolution 26123 · effective 1/1/2017', url: 'https://www.lawa.org/sites/lawa/files/documents/GT%20Rules%20Regulations.pdf' },
+  { title: 'Ground Transportation Access Fees', sub: 'Fee schedule · as of 8/1/2018', url: 'https://www.lawa.org/media/16083' },
+];
+function renderGT() {
+  $app.innerHTML = `<div class="fachead"><div><h2>Ground Transportation</h2><div class="muted" style="font-size:13px">LAWA documents on lawa.org · open as PDF</div></div></div>
+    <div class="refgrid">${GT_DOCS.map(d => `<a class="reftile" href="${esc(d.url)}" target="_blank" rel="noopener"><span class="refic">${ICON.ref}</span>
+      <span class="reftx"><b>${esc(d.title)}</b><small>${esc(d.sub)}</small></span><span class="refgo">↗</span></a>`).join('')}</div>
+    <p class="muted" style="font-size:12px;margin:8px 2px">Dates are as printed on each document. If lawa.org posts a newer version, the link may change.</p>`;
+}
 function renderRefHome() {
   const n = advUnread();
   $app.innerHTML = `<h2 style="margin:4px 0 12px">Reference</h2>${REF_MENU.map(g => `<h3 class="sect">${g.group}</h3><div class="refgrid">${g.items.map(it => {
@@ -2694,7 +2706,7 @@ function render() {
   $auth.hidden = true; $auth.innerHTML = ''; $shell.hidden = false;
   document.getElementById('appfoot').innerHTML = DISCLAIMER;
   renderTabs();
-  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, wcta: renderRCC, refhome: renderRefHome, adv: renderAdv, otrank: renderOTRank, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
+  ({ ...Object.fromEntries(REPORTS.map(r => [r.key, renderReport])), schedule: renderSchedule, vehicles: renderVehicles, vlog: renderVLog, vmanage: renderVManage, rcc: renderRCC, wcta: renderRCC, refhome: renderRefHome, gt: renderGT, adv: renderAdv, otrank: renderOTRank, contacts: renderContacts, cedit: renderCEdit, creview: renderCReview, requests: renderRequests, approvals: renderApprovals, admin: renderAdmin, chat: renderChat, log: renderLog, account: renderAccount })[state.tab]();
 }
 async function refresh() {
   try { await api.load(); if (state.tab === 'admin') await api.loadLog(); } catch (e) { toast(e.message, true); }
